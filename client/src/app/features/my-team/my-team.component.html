@@ -1,0 +1,1254 @@
+<app-navbar />
+
+<div class="mt">
+
+  <!-- ── Loading ──────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="mt__layout mt__layout--loading">
+      <div class="mt-skeleton">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="mt-skel-card">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-text"></div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ── Error ─────────────────────────────────────────────────── -->
+  @else if (loadError()) {
+    <div class="page-error">
+      <p>{{ loadError() }}</p>
+      <button class="btn btn--orange" (click)="ngOnInit()">Retry</button>
+    </div>
+  }
+
+  <!-- ── No team yet ────────────────────────────────────────────── -->
+  @else if (!team()) {
+    <div class="empty-state">
+      <div class="empty-state__icon">🏀</div>
+      <h2 class="empty-state__title">You don't have a team yet</h2>
+      <p class="empty-state__text">Create your team and start competing!</p>
+      <a routerLink="/create-team" class="btn btn--orange">Create Team</a>
+    </div>
+  }
+
+  <!-- ── Team loaded ────────────────────────────────────────────── -->
+  @else {
+    <div class="mt__layout">
+
+      <!-- ══════════════ LEFT (60%) ══════════════ -->
+      <div class="mt__left">
+        <div class="mt__body">
+
+          <!-- ── Side panel ────────────────────────────────── -->
+          <div class="mt__side-panel">
+
+            <!-- Budget -->
+            <div class="side-panel__section">
+              <span class="side-panel__label">Budget</span>
+              @if (priceMap().size === 0) {
+                <span class="side-budget__loading">…</span>
+              } @else {
+                <div class="side-budget">
+                  <div class="side-budget__row">
+                    <span class="side-budget__val"
+                          [class.side-budget__val--warn]="(transferTarget() ? transferBudgetAvailable : remainingBudget()) < 5"
+                          [class.side-budget__val--avail]="!!transferTarget()">
+                      ${{ (transferTarget() ? transferBudgetAvailable : remainingBudget()) | number:'1.1-1' }}M
+                    </span>
+                    <span class="side-budget__lbl">{{ transferTarget() ? 'avail' : 'left' }}</span>
+                  </div>
+                  <div class="side-budget__bar">
+                    <div class="side-budget__fill"
+                         [style.width.%]="transferTarget() ? (transferBudgetAvailable / BUDGET) * 100 : (usedBudget() / BUDGET) * 100"
+                         [class.side-budget__fill--warn]="(transferTarget() ? transferBudgetAvailable : remainingBudget()) < 5"
+                         [class.side-budget__fill--avail]="!!transferTarget()">
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="side-panel__divider"></div>
+
+            <!-- Formation -->
+            <div class="side-panel__section">
+              <span class="side-panel__label">Formation</span>
+
+              <!-- Desktop: all buttons -->
+              <div class="fm-btns">
+                @for (f of ALL_FORMATIONS; track f) {
+                  <button class="fm-btn"
+                          [class.fm-btn--active]="selectedFormation() === f"
+                          (click)="setFormation(f)">{{ f }}</button>
+                }
+              </div>
+
+              <!-- Mobile: chip + dropdown -->
+              <div class="fm-mobile-picker" [class.fm-mobile-picker--open]="formationMenuOpen()">
+                <button class="fm-mobile-chip" (click)="$event.stopPropagation(); formationMenuOpen.set(!formationMenuOpen())">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                  {{ selectedFormation() }}
+                  <svg class="fm-mobile-chip__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                </button>
+                @if (formationMenuOpen()) {
+                  <div class="fm-mobile-dropdown">
+                    @for (f of ALL_FORMATIONS; track f) {
+                      <button class="fm-mobile-opt"
+                              [class.fm-mobile-opt--active]="selectedFormation() === f"
+                              (click)="$event.stopPropagation(); setFormation(f); formationMenuOpen.set(false)">
+                        {{ f }}
+                        @if (selectedFormation() === f) {
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M20 6L9 17l-5-5"/>
+                          </svg>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="side-panel__divider"></div>
+
+            <!-- Captain -->
+            <div class="side-panel__section">
+              <span class="side-panel__label">Captain</span>
+              <button class="captain-slot" (click)="openCaptainModal()" [class.captain-slot--set]="captainPlayer()">
+                @if (captainPlayer(); as cap) {
+                  <span class="captain-badge">C</span>
+                  <span class="captain-name">{{ lastName(cap.name) }}</span>
+                } @else {
+                  <span class="captain-empty">Pick Captain</span>
+                }
+              </button>
+            </div>
+
+            <div class="side-panel__divider"></div>
+
+            <!-- Round FP -->
+            <div class="side-panel__section side-panel__section--round-fp">
+              <span class="side-panel__label">Round {{ currentRoundNumber() }}</span>
+              <div class="side-today">
+                <span class="side-today__num">{{ currentRoundFp() | number:'1.1-1' }}</span>
+                <span class="side-today__lbl">FP</span>
+              </div>
+            </div>
+
+            <div class="side-panel__divider"></div>
+
+            <!-- Transfer window -->
+            <div class="side-panel__section">
+              <span class="side-panel__label">Transfers</span>
+              @if (!gameday()) {
+                <span class="xfer-badge-sm">—</span>
+              } @else if (gameday()!.seasonOver) {
+                <span class="xfer-badge-sm xfer-badge-sm--ended">Season ended</span>
+              } @else if (gameday()!.transferWindowOpen) {
+                <span class="xfer-badge-sm xfer-badge-sm--open">Open</span>
+                @if (transferDeadlineLabel) {
+                  <span class="xfer-deadline">{{ transferDeadlineLabel }}</span>
+                }
+              } @else if (gameday()!.transferLockReason === 'Round in progress') {
+                <span class="xfer-badge-sm xfer-badge-sm--locked">Closed</span>
+                @if (gameday()!.swapWindowOpen) {
+                  <span class="xfer-deadline xfer-deadline--swap">Subs open</span>
+                  @if (swapCountdown()) {
+                    <span class="xfer-deadline xfer-deadline--swap">{{ swapCountdown() }}</span>
+                  }
+                }
+              } @else {
+                <span class="xfer-badge-sm xfer-badge-sm--locked">Locked</span>
+              }
+            </div>
+
+          </div><!-- /side-panel -->
+
+          <!-- ── Mobile team summary (hidden on desktop) ──── -->
+          <div class="mt-mobile-summary">
+            <div class="mt-mobile-summary__left">
+              <span class="mt-mobile-summary__name">{{ team()!.name }}</span>
+              <div class="rp-round-selector mt-mobile-summary__selector" [class.rp-round-selector--open]="roundDropdownOpen()">
+                <button class="rp-round-trigger" (click)="$event.stopPropagation(); roundDropdownOpen.set(!roundDropdownOpen())">
+                  Round {{ viewingRoundNum() ?? currentRoundNumber() }}
+                  @if (viewingRoundNum() === null && gameday()?.transferWindowOpen) {
+                    <span class="rp-round-new">New</span>
+                  }
+                  <svg class="rp-round-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                </button>
+                @if (roundDropdownOpen()) {
+                  <div class="rp-round-dropdown">
+                    @for (r of rounds(); track r.round_number) {
+                      <button class="rp-round-opt"
+                              [class.rp-round-opt--active]="viewingRoundNum() === r.round_number"
+                              (click)="selectRound(r.round_number); roundDropdownOpen.set(false)">
+                        <span>Round {{ r.round_number }}
+                          @if (r.start_date) {
+                            <span class="rp-round-opt__dates">{{ formatRoundDates(r.start_date, r.end_date) }}</span>
+                          }
+                        </span>
+                        <span class="rp-round-opt__pts">{{ r.points | number:'1.1-1' }} FP</span>
+                      </button>
+                    }
+                    <button class="rp-round-opt rp-round-opt--current"
+                            [class.rp-round-opt--active]="viewingRoundNum() === null"
+                            (click)="selectRound(null); roundDropdownOpen.set(false)">
+                      <span>Round {{ currentRoundNumber() }}
+                        @if (currentRoundInfo(); as cri) {
+                          <span class="rp-round-opt__dates">{{ formatRoundDates(cri.start_date, cri.end_date) }}</span>
+                        }
+                        @if (gameday()?.transferWindowOpen) {
+                          <span class="rp-round-new">New</span>
+                        }
+                      </span>
+                      <span class="rp-round-opt__pts">Current</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="mt-mobile-summary__scores">
+              <div class="mt-mobile-summary__score">
+                <span class="mt-mobile-summary__num">
+                  @if (viewingRoundNum() !== null && viewingRoundDetail(); as detail) {
+                    {{ detail.points | number:'1.1-1' }}
+                  } @else {
+                    {{ currentRoundFp() | number:'1.1-1' }}
+                  }
+                </span>
+                <span class="mt-mobile-summary__lbl">Round</span>
+              </div>
+              <div class="mt-mobile-summary__score">
+                <span class="mt-mobile-summary__num">{{ displayTotalFp() | number:'1.1-1' }}</span>
+                <span class="mt-mobile-summary__lbl">Total</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile turn tracker -->
+          @if (!isViewingHistory() && currentRoundInfo(); as cri) {
+            <div class="turn-tracker turn-tracker--mobile">
+              <div class="turn-tracker__bar">
+                @for (t of cri.turns; track t.turn_number) {
+                  <div class="turn-tracker__step"
+                       [class.turn-tracker__step--active]="t.is_today"
+                       [class.turn-tracker__step--past]="t.is_past"
+                       [class.turn-tracker__step--future]="!t.is_today && !t.is_past">
+                    <span class="turn-tracker__num">T{{ t.turn_number }}</span>
+                    <span class="turn-tracker__date">{{ t.game_date.slice(5) }}</span>
+                    <span class="turn-tracker__games">{{ t.game_count }}g</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- ── Court + Bench area ─────────────────────────── -->
+          <div class="mt__court-area">
+
+            <!-- Mode banners -->
+            @if (captainPickMode()) {
+              <div class="court-banner court-banner--captain">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                Click a player to set captain
+                <button class="court-banner__cancel" (click)="captainPickMode.set(false)">✕</button>
+              </div>
+            }
+            @if (swapSourceIdx() !== null) {
+              <div class="court-banner court-banner--swap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+                Click another player to swap
+                <button class="court-banner__cancel" (click)="swapSourceIdx.set(null)">✕</button>
+              </div>
+            }
+            @if (transferTarget(); as tgt) {
+              <div class="court-banner court-banner--transferring">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+                Out: <strong>{{ lastName(tgt.name) }}</strong>
+                &nbsp;·&nbsp;
+                Budget: <strong>${{ transferBudgetAvailable | number:'1.1-1' }}M</strong>
+                — pick a replacement on the right
+                <button class="court-banner__cancel" (click)="cancelTransferTarget()">✕</button>
+              </div>
+            }
+
+            <!-- Court -->
+            <div class="court-wrap" [class.court-wrap--pick]="captainPickMode()">
+              <svg class="court-svg" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <pattern id="mt-planks" x="0" y="0" width="300" height="16" patternUnits="userSpaceOnUse">
+                    <rect y="0"  width="300" height="8"  fill="#C07830"/>
+                    <rect y="8"  width="300" height="8"  fill="#A86020"/>
+                    <line x1="0" y1="1.5" x2="300" y2="1.5" stroke="#D4924A" stroke-width="0.7" stroke-opacity="0.5"/>
+                    <line x1="0" y1="5"   x2="300" y2="5"   stroke="#7A4010" stroke-width="0.4" stroke-opacity="0.4"/>
+                    <line x1="0" y1="9.5" x2="300" y2="9.5" stroke="#D4924A" stroke-width="0.6" stroke-opacity="0.45"/>
+                    <line x1="0" y1="13"  x2="300" y2="13"  stroke="#7A4010" stroke-width="0.4" stroke-opacity="0.35"/>
+                    <line x1="0" y1="8"   x2="300" y2="8"   stroke="#5A2E08" stroke-width="0.8" stroke-opacity="0.55"/>
+                  </pattern>
+                  <pattern id="mt-vdiv" x="0" y="0" width="60" height="32" patternUnits="userSpaceOnUse">
+                    <line x1="30" y1="0"  x2="30" y2="16" stroke="#5A2E08" stroke-width="0.6" stroke-opacity="0.35"/>
+                    <line x1="0"  y1="16" x2="0"  y2="32" stroke="#5A2E08" stroke-width="0.6" stroke-opacity="0.35"/>
+                  </pattern>
+                  <radialGradient id="mt-vign" cx="50%" cy="50%" r="70%">
+                    <stop offset="30%" stop-color="transparent"/>
+                    <stop offset="100%" stop-color="rgba(0,0,0,0.4)"/>
+                  </radialGradient>
+                </defs>
+                <rect width="300" height="230" fill="url(#mt-planks)"/>
+                <rect width="300" height="230" fill="url(#mt-vdiv)"/>
+                <rect width="300" height="230" fill="url(#mt-vign)"/>
+                <rect x="8" y="8" width="284" height="214" rx="2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <line x1="28"  y1="8"  x2="28"  y2="76" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <line x1="272" y1="8"  x2="272" y2="76" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <path d="M 28 76 A 140 140 0 0 0 272 76" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <rect x="102" y="8" width="96" height="114" fill="rgba(30,60,160,0.25)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <path d="M 102 122 A 48 48 0 0 1 198 122" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <path d="M 102 122 A 48 48 0 0 0 198 122" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <path d="M 126 8 A 24 24 0 0 0 174 8" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                <line x1="132" y1="20" x2="168" y2="20" stroke="rgba(255,255,255,0.85)" stroke-width="2.5"/>
+                <circle cx="150" cy="14" r="8" fill="none" stroke="#ff6a30" stroke-width="2.5"/>
+              </svg>
+
+              <!-- Starter slots -->
+              @for (slot of starterSlotDefs(); track $index) {
+                <div class="court-slot"
+                     [style.left]="slotLeft(slot.x)"
+                     [style.top]="slotTop(slot.y)"
+                     [class.court-slot--selected]="!isViewingHistory() && swapSourceIdx() === $index"
+                     [class.court-slot--swap-target]="!isViewingHistory() && swapTargetIndices().has($index)"
+                     [class.court-slot--captain]="!isViewingHistory() && captainPlayerId() !== null && captainPlayerId() === displaySlots()[$index]?.player_id"
+                     [class.court-slot--transfer-out]="!isViewingHistory() && transferTarget()?.player_id !== null && transferTarget()?.player_id === displaySlots()[$index]?.player_id"
+                     [class.court-slot--history]="isViewingHistory()"
+                     (click)="isViewingHistory() ? (displaySlots()[$index] && openHistoryStatPopup(displaySlots()[$index]!)) : clickSlot($index)">
+
+                  @if (displaySlots()[$index]; as player) {
+                    @if (transferTarget()?.player_id === player.player_id) {
+                      <!-- Slot emptied for transfer — click to revert -->
+                      <div class="court-slot__avatar court-slot__avatar--pending">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                      </div>
+                      <div class="court-slot__label">
+                        <span class="court-slot__name court-slot__name--muted">revert</span>
+                      </div>
+                    } @else {
+                      @if (isViewingHistory() ? viewingRoundDetail()?.captain_player_id === player.player_id : captainPlayerId() === player.player_id) {
+                        <span class="court-slot__cap-label">C</span>
+                      }
+                      <div class="court-slot__avatar">
+                        @if (!player.imgError) {
+                          <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                        } @else {
+                          <span>{{ getInitials(player.name) }}</span>
+                        }
+                        @if (!isViewingHistory() && isLive(player)) {
+                          <div class="court-slot__live"></div>
+                        }
+                      </div>
+                      <div class="court-slot__label">
+                        <span class="court-slot__name">{{ lastName(player.name) }}</span>
+                        @if (isViewingHistory()) {
+                          <span class="court-slot__ftp court-slot__ftp--game">{{ player.avgFp | number:'1.1-1' }} FP</span>
+                        } @else if (getActiveStat(player)) {
+                          <span class="court-slot__ftp court-slot__ftp--game"
+                                [class.court-slot__ftp--live]="isLive(player)">
+                            {{ getPlayerRoundFp(player) | number:'1.1-1' }} PTS
+                          </span>
+                        } @else if (playerTurnLabels(player.team_id).length > 0) {
+                          <div class="court-slot__turns">
+                            @for (tl of playerTurnLabels(player.team_id); track tl.turn) {
+                              <div class="court-slot__turn-cell">
+                                <div class="court-slot__turn-right"
+                                     [class.court-slot__turn-right--today]="tl.isToday"
+                                     [class.court-slot__turn-right--past]="tl.isPast">
+                                  <span class="court-slot__turn-tag">{{ tl.label }}</span>
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        } @else {
+                          <span class="court-slot__ftp"
+                                [class.court-slot__ftp--game]="getGameInfo(player).type === 'final' || getGameInfo(player).type === 'lastnight'"
+                                [class.court-slot__ftp--live]="getGameInfo(player).type === 'live'"
+                                [class.court-slot__ftp--sched]="getGameInfo(player).type === 'scheduled'">
+                            {{ getGameInfo(player).text }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  } @else {
+                    <div class="court-slot__empty">
+                      <span class="court-slot__pos">{{ slot.pos }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div><!-- /court-wrap -->
+
+            <!-- 6th Man + Bench row -->
+            <div class="bench-row">
+
+              <!-- 6th Man -->
+              <div class="bcard bcard--sixth"
+                   [class.bcard--selected]="!isViewingHistory() && swapSourceIdx() === SIXTH_IDX"
+                   [class.bcard--swap-target]="!isViewingHistory() && swapTargetIndices().has(SIXTH_IDX)"
+                   [class.bcard--captain]="!isViewingHistory() && captainPlayerId() !== null && captainPlayerId() === displaySlots()[SIXTH_IDX]?.player_id"
+                   [class.bcard--transfer-out]="!isViewingHistory() && transferTarget()?.player_id !== null && transferTarget()?.player_id === displaySlots()[SIXTH_IDX]?.player_id"
+                   [class.bcard--history]="isViewingHistory()"
+                   (click)="isViewingHistory() ? (displaySlots()[SIXTH_IDX] && openHistoryStatPopup(displaySlots()[SIXTH_IDX]!)) : clickSlot(SIXTH_IDX)">
+                <div class="bcard__top">
+                  <span class="bcard__role bcard__role--gold">6TH MAN</span>
+                  <span class="bcard__pct bcard__pct--gold">75% FPT</span>
+                </div>
+                @if (displaySlots()[SIXTH_IDX]; as player) {
+                  @if (transferTarget()?.player_id === player.player_id) {
+                    <div class="bcard__pending">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                      <span>select</span>
+                    </div>
+                  } @else {
+                    <div class="bcard__hero">
+                      <div class="bcard__hero-img bcard__hero-img--lg">
+                        @if (!player.imgError) {
+                          <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                        } @else {
+                          <span class="bcard__init">{{ getInitials(player.name) }}</span>
+                        }
+                        @if (isViewingHistory() ? viewingRoundDetail()?.captain_player_id === player.player_id : captainPlayerId() === player.player_id) {
+                          <div class="bcard__captain-badge">C</div>
+                        }
+                      </div>
+                      <div class="bcard__hero-info">
+                        <span class="bcard__hero-pos">{{ player.position }}</span>
+                        <span class="bcard__hero-name">{{ lastName(player.name) }}</span>
+                      </div>
+                    </div>
+                    @if (!isViewingHistory() && getActiveStat(player)) {
+                      <div class="bcard__turn-strip bcard__turn-strip--pts">
+                        <span class="bcard__turn-fp">{{ getPlayerRoundFp(player) | number:'1.1-1' }}</span>
+                        <span class="bcard__turn-lbl">PTS</span>
+                      </div>
+                    } @else if (!isViewingHistory() && playerTurnLabels(player.team_id).length > 0) {
+                      <div class="bcard__turn-strip">
+                        @for (tl of playerTurnLabels(player.team_id); track tl.turn; let i = $index) {
+                          @if (i > 0) { <span class="bcard__turn-sep">|</span> }
+                          <span class="bcard__turn-tag"
+                                [class.bcard__turn-tag--today]="tl.isToday"
+                                [class.bcard__turn-tag--past]="tl.isPast">{{ tl.label }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <div class="bcard__sub">
+                        <span class="bcard__team">{{ player.team }}</span>
+                        @if (isViewingHistory()) {
+                          <span class="bcard__ftp bcard__ftp--game">{{ player.avgFp | number:'1.1-1' }} FP</span>
+                        } @else {
+                          <span class="bcard__ftp"
+                                [class.bcard__ftp--game]="getGameInfo(player).type === 'final' || getGameInfo(player).type === 'lastnight'"
+                                [class.bcard__ftp--live]="getGameInfo(player).type === 'live'"
+                                [class.bcard__ftp--sched]="getGameInfo(player).type === 'scheduled'">
+                            {{ getGameInfo(player).text }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  }
+                } @else {
+                  <div class="bcard__empty">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                  </div>
+                }
+              </div>
+
+              <!-- Bench 1–4 -->
+              <div class="bench-grid">
+                @for (bi of BENCH_INDICES; track bi) {
+                  <div class="bcard"
+                       [class.bcard--selected]="!isViewingHistory() && swapSourceIdx() === bi"
+                       [class.bcard--swap-target]="!isViewingHistory() && swapTargetIndices().has(bi)"
+                       [class.bcard--captain]="!isViewingHistory() && captainPlayerId() !== null && captainPlayerId() === displaySlots()[bi]?.player_id"
+                       [class.bcard--transfer-out]="!isViewingHistory() && transferTarget()?.player_id !== null && transferTarget()?.player_id === displaySlots()[bi]?.player_id"
+                       [class.bcard--history]="isViewingHistory()"
+                       (click)="isViewingHistory() ? (displaySlots()[bi] && openHistoryStatPopup(displaySlots()[bi]!)) : clickSlot(bi)">
+                    @if (displaySlots()[bi]; as player) {
+                      @if (transferTarget()?.player_id === player.player_id) {
+                        <div class="bcard__top">
+                          <span class="bcard__role">BENCH</span>
+                          <span class="bcard__pct">50% FPT</span>
+                        </div>
+                        <div class="bcard__pending">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                          <span>select</span>
+                        </div>
+                      } @else {
+                        <div class="bcard__hero">
+                          <div class="bcard__hero-img">
+                            @if (!player.imgError) {
+                              <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                            } @else {
+                              <span class="bcard__init">{{ getInitials(player.name) }}</span>
+                            }
+                            @if (isViewingHistory() ? viewingRoundDetail()?.captain_player_id === player.player_id : captainPlayerId() === player.player_id) {
+                              <div class="bcard__captain-badge bcard__captain-badge--sm">C</div>
+                            }
+                          </div>
+                          <div class="bcard__hero-info">
+                            <span class="bcard__hero-pos">{{ player.position }}</span>
+                            <span class="bcard__hero-name">{{ lastName(player.name) }}</span>
+                          </div>
+                        </div>
+                        @if (!isViewingHistory() && getActiveStat(player)) {
+                          <div class="bcard__turn-strip bcard__turn-strip--pts">
+                            <span class="bcard__turn-fp">{{ getPlayerRoundFp(player) | number:'1.1-1' }}</span>
+                            <span class="bcard__turn-lbl">PTS</span>
+                          </div>
+                        } @else if (!isViewingHistory() && playerTurnLabels(player.team_id).length > 0) {
+                          <div class="bcard__turn-strip">
+                            @for (tl of playerTurnLabels(player.team_id); track tl.turn; let i = $index) {
+                              @if (i > 0) { <span class="bcard__turn-sep">|</span> }
+                              <span class="bcard__turn-tag"
+                                    [class.bcard__turn-tag--today]="tl.isToday"
+                                    [class.bcard__turn-tag--past]="tl.isPast">{{ tl.label }}</span>
+                            }
+                          </div>
+                        } @else {
+                          <div class="bcard__sub">
+                            <span class="bcard__team">{{ player.team }}</span>
+                            @if (isViewingHistory()) {
+                              <span class="bcard__ftp bcard__ftp--game">{{ player.avgFp | number:'1.1-1' }} FP</span>
+                            } @else {
+                              <span class="bcard__ftp"
+                                    [class.bcard__ftp--game]="getGameInfo(player).type === 'final'"
+                                    [class.bcard__ftp--live]="getGameInfo(player).type === 'live'"
+                                    [class.bcard__ftp--sched]="getGameInfo(player).type === 'scheduled'">
+                                {{ getGameInfo(player).text }}
+                              </span>
+                            }
+                          </div>
+                        }
+                      }
+                    } @else {
+                      <div class="bcard__top">
+                        <span class="bcard__role">BENCH</span>
+                        <span class="bcard__pct">50% FPT</span>
+                      </div>
+                      <div class="bcard__empty">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+
+            </div><!-- /bench-row -->
+
+          </div><!-- /court-area -->
+        </div><!-- /body -->
+      </div><!-- /left -->
+
+      <!-- ══════════════ RIGHT (40%) ══════════════ -->
+      <div class="mt__right">
+
+        <!-- Dunkest-style status bar -->
+        <div class="rp-status-bar">
+          <div class="rp-status-bar__top">
+            <!-- Round selector -->
+            <div class="rp-status-cell" [class.rp-status-cell--clickable]="true">
+              <div class="rp-round-selector" [class.rp-round-selector--open]="roundDropdownOpen()">
+                <button class="rp-status-cell__btn" (click)="roundDropdownOpen.set(!roundDropdownOpen())">
+                  <span class="rp-status-cell__val">{{ viewingRoundNum() ?? currentRoundNumber() }}
+                    <svg class="rp-round-chevron" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+                  </span>
+                  <span class="rp-status-cell__lbl">ROUND</span>
+                </button>
+                @if (roundDropdownOpen()) {
+                  <div class="rp-round-dropdown">
+                    @for (r of rounds(); track r.round_number) {
+                      <button class="rp-round-opt"
+                              [class.rp-round-opt--active]="viewingRoundNum() === r.round_number"
+                              (click)="selectRound(r.round_number); roundDropdownOpen.set(false)">
+                        <span>Round {{ r.round_number }}
+                          @if (r.start_date) {
+                            <span class="rp-round-opt__dates">{{ formatRoundDates(r.start_date, r.end_date) }}</span>
+                          }
+                        </span>
+                        <span class="rp-round-opt__pts">{{ r.points | number:'1.1-1' }} FP</span>
+                      </button>
+                    }
+                    <button class="rp-round-opt rp-round-opt--current"
+                            [class.rp-round-opt--active]="viewingRoundNum() === null"
+                            (click)="selectRound(null); roundDropdownOpen.set(false)">
+                      <span>Round {{ currentRoundNumber() }}
+                        @if (currentRoundInfo(); as cri) {
+                          <span class="rp-round-opt__dates">{{ formatRoundDates(cri.start_date, cri.end_date) }}</span>
+                        }
+                        @if (gameday()?.transferWindowOpen) {
+                          <span class="rp-round-new">New</span>
+                        }
+                      </span>
+                      <span class="rp-round-opt__pts">Current</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Turn -->
+            <div class="rp-status-cell">
+              <span class="rp-status-cell__val">{{ currentTurnNumber() }}/{{ totalTurns() }}</span>
+              <span class="rp-status-cell__lbl">TURN</span>
+            </div>
+
+            <!-- Trades -->
+            <div class="rp-status-cell">
+              @if (!gameday()) {
+                <span class="rp-status-cell__val">—</span>
+              } @else if (gameday()!.transferWindowOpen) {
+                <span class="rp-status-badge rp-status-badge--open">Trades Open</span>
+                @if (transferDeadlineLabel) {
+                  <span class="rp-status-cell__timer">{{ transferDeadlineLabel }}</span>
+                }
+              } @else if (gameday()!.transferLockReason === 'Round in progress') {
+                @if (gameday()!.swapWindowOpen) {
+                  <span class="rp-status-badge rp-status-badge--open">Subs Open</span>
+                  @if (swapCountdown()) {
+                    <span class="rp-status-cell__timer">{{ swapCountdown() }}</span>
+                  }
+                } @else {
+                  <span class="rp-status-badge rp-status-badge--locked">Locked</span>
+                }
+              } @else {
+                <span class="rp-status-badge rp-status-badge--locked">Locked</span>
+              }
+              <span class="rp-status-cell__lbl">TRADES</span>
+            </div>
+          </div>
+
+          <!-- Credits / FP row -->
+          <div class="rp-status-bar__bottom">
+            @if (viewingRoundNum() !== null && viewingRoundDetail(); as detail) {
+              <span class="rp-status-fp">{{ detail.points | number:'1.1-1' }}</span>
+              <span class="rp-status-fp-lbl">FP Round {{ detail.round_number }}</span>
+            } @else {
+              <span class="rp-status-fp">{{ currentRoundFp() | number:'1.1-1' }}</span>
+              <span class="rp-status-fp-lbl">FP</span>
+            }
+          </div>
+        </div>
+
+
+        <!-- ── Past round view ───────────────────────────────── -->
+        @if (viewingRoundNum() !== null) {
+
+          @if (roundDetailLoading()) {
+            <div class="rp-list">
+              @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+                <div class="rp-row rp-row--skeleton">
+                  <div class="skeleton-avatar"></div>
+                  <div class="skeleton-text"></div>
+                </div>
+              }
+            </div>
+          } @else {
+            @if (viewingRoundDetail(); as detail) {
+              <div class="rp-hist-head">
+                <span>Round {{ detail.round_number }} Lineup</span>
+                <span class="rp-hist-total">{{ detail.points | number:'1.1-1' }} FP total</span>
+              </div>
+              <div class="rp-list">
+                @for (p of detail.roster; track p.player_id) {
+                  <div class="rp-hist-row">
+                    <div class="rp-row__avatar">
+                      @if (!p.imgError) {
+                        <img [src]="p.imageUrl" [alt]="p.name" (error)="p.imgError = true">
+                      } @else {
+                        <span>{{ getInitials(p.name) }}</span>
+                      }
+                    </div>
+                    <div class="rp-row__info">
+                      <span class="rp-row__name">{{ p.name }}</span>
+                      <div class="rp-row__meta">
+                        <span class="tag tag--teal">{{ p.team }}</span>
+                        <span class="tag tag--pos">{{ p.position }}</span>
+                        @if (detail.captain_player_id === p.player_id) {
+                          <span class="rp-hist-slot rp-hist-slot--captain">Captain ×1.5</span>
+                        } @else {
+                          <span class="rp-hist-slot">{{ slotLabel(p.position_slot) }}</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="rp-hist-fp-col">
+                      <span class="rp-hist-fp" [class.rp-hist-fp--zero]="p.fp === 0">
+                        {{ p.fp | number:'1.1-1' }} FP
+                      </span>
+                      @if (p.used_season_avg) {
+                        <span class="rp-hist-tag rp-hist-tag--avg">prosjek</span>
+                      } @else if ((p.games_played ?? 0) > 1) {
+                        <span class="rp-hist-tag">avg {{ p.games_played }}g</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="rp-empty">Round history not available.</p>
+            }
+          }
+
+        } @else {
+
+        <!-- ── Current round view ───────────────────────────── -->
+
+        <!-- Turn tracker -->
+        @if (currentRoundInfo(); as cri) {
+          <div class="turn-tracker">
+            <div class="turn-tracker__bar">
+              @for (t of cri.turns; track t.turn_number) {
+                <div class="turn-tracker__step"
+                     [class.turn-tracker__step--active]="t.is_today"
+                     [class.turn-tracker__step--past]="t.is_past"
+                     [class.turn-tracker__step--future]="!t.is_today && !t.is_past">
+                  <span class="turn-tracker__num">T{{ t.turn_number }}</span>
+                  <span class="turn-tracker__date">{{ t.game_date.slice(5) }}</span>
+                  <span class="turn-tracker__games">{{ t.game_count }} {{ t.game_count === 1 ? 'game' : 'games' }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (isDirty()) {
+          <button class="btn btn--orange rp-save-btn" (click)="saveLineup()" [disabled]="savingLineup()">
+            @if (savingLineup()) { Saving… } @else { Save Lineup }
+          </button>
+        }
+
+        <!-- Transfer success banner -->
+        @if (showSuccess()) {
+          <div class="rp-xfer-success">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            Transfer completed!
+          </div>
+        }
+
+        <!-- Transfer active banner -->
+        @if (transferTarget(); as tgt) {
+          @if (!showSuccess()) {
+            <div class="rp-xfer-banner">
+              <div class="rp-xfer-banner__info">
+                <span class="rp-xfer-banner__label">Out:</span>
+                <span class="rp-xfer-banner__name">{{ tgt.name }}</span>
+                <span class="rp-xfer-banner__price">${{ (priceMap().get(tgt.player_id) ?? 0) | number:'1.1-1' }}M</span>
+              </div>
+              <div class="rp-xfer-banner__budget">
+                Budget: <strong>${{ transferBudgetAvailable | number:'1.1-1' }}M</strong>
+              </div>
+              <button class="rp-xfer-cancel" (click)="cancelTransferTarget()">✕</button>
+            </div>
+            @if (transferError()) {
+              <p class="rp-xfer-error">{{ transferError() }}</p>
+            }
+          }
+        }
+
+        <!-- Transfer hint when window is open (between rounds) and no target -->
+        @if (gameday()?.transferWindowOpen && !transferTarget() && !showSuccess()) {
+          <div class="rp-xfer-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+            Click a player on the court or bench to transfer
+          </div>
+        }
+        <!-- Swap hint during active round when swap still open -->
+        @if (!gameday()?.transferWindowOpen && gameday()?.swapWindowOpen && !swapSourceIdx() && !showSuccess()) {
+          <div class="rp-xfer-hint rp-xfer-hint--swap">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+            Click a player to swap positions
+          </div>
+        }
+
+        <!-- Search -->
+        <div class="rp-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input class="rp-search" type="text" placeholder="Search players or teams…" [(ngModel)]="rightSearch">
+        </div>
+
+        <!-- Position tabs -->
+        <div class="rp-tabs">
+          @for (pos of positions; track pos) {
+            <button class="rp-tab" [class.rp-tab--active]="rightFilter() === pos" (click)="rightFilter.set(pos)">{{ pos }}</button>
+          }
+        </div>
+
+        <!-- Price range slider -->
+        <div class="price-slider">
+          <div class="price-slider__labels">
+            <span>${{ rightMinPrice() }}M</span>
+            <span class="price-slider__range-label">Price</span>
+            <span>${{ rightMaxPrice() }}M</span>
+          </div>
+          <div class="price-slider__track" [style.background]="rightPriceTrackStyle">
+            <input type="range" class="price-slider__thumb" [min]="minPlayerPrice()" max="30" step="0.5"
+                   [ngModel]="rightMinPrice()" (input)="onRightMinPrice($event)">
+            <input type="range" class="price-slider__thumb" [min]="minPlayerPrice()" max="30" step="0.5"
+                   [ngModel]="rightMaxPrice()" (input)="onRightMaxPrice($event)">
+          </div>
+        </div>
+
+        <!-- Affordable toggle -->
+        <div class="rp-affordable">
+          <button class="affordable-btn" [class.affordable-btn--active]="rightAffordable()"
+                  (click)="rightAffordable.set(!rightAffordable())">
+            <span class="affordable-btn__dot"></span>
+            Affordable (≤ ${{ transferTarget() ? transferBudgetAvailable : remainingBudget() }}M)
+          </button>
+        </div>
+
+        <!-- Team / Sort -->
+        <div class="rp-filters">
+          <select class="rp-sel" [ngModel]="rightTeam()" (ngModelChange)="rightTeam.set($event)">
+            @for (t of uniqueRightTeams; track t) {
+              <option [value]="t">{{ t === 'ALL' ? '🏀 All teams' : t }}</option>
+            }
+          </select>
+          <select class="rp-sel" [ngModel]="rightSort()" (ngModelChange)="rightSort.set($event)">
+            @for (opt of SORT_OPTIONS; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Column headers -->
+        <div class="rp-cols">
+          <span>Player</span>
+          <span>Price</span>
+          <span>Avg FP</span>
+        </div>
+
+        <!-- Player list -->
+        @if (transferLoading()) {
+          <div class="rp-list">
+            @for (i of [1,2,3,4,5,6]; track i) {
+              <div class="rp-row rp-row--skeleton">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-text"></div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="rp-list">
+            @for (p of rightPanelPlayers; track p.id) {
+              <div class="rp-row"
+                   [class.rp-row--transfer-active]="isTransferMode"
+                   [class.rp-row--disabled]="savingTransfer()"
+                   (click)="isTransferMode && !savingTransfer() && addFromRightPanel(p)">
+                <div class="rp-row__avatar">
+                  @if (!p.imgError) {
+                    <img [src]="p.imageUrl" [alt]="p.name" (error)="onImgError(p)">
+                  } @else {
+                    <span>{{ getInitials(p.name) }}</span>
+                  }
+                </div>
+                <div class="rp-row__info">
+                  <span class="rp-row__name">{{ p.name }}</span>
+                  <div class="rp-row__meta">
+                    <span class="tag tag--teal">{{ p.team }}</span>
+                    <span class="tag tag--pos">{{ p.position }}</span>
+                  </div>
+                </div>
+                <span class="rp-row__price">${{ p.price | number:'1.1-1' }}M</span>
+                <span class="rp-row__fp-num">{{ p.avgFp | number:'1.1-1' }}</span>
+                @if (isTransferMode) {
+                  <div class="rp-row__add-btn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                  </div>
+                }
+              </div>
+            }
+            @if (rightPanelPlayers.length === 0 && !transferLoading()) {
+              <p class="rp-empty">No players found.</p>
+            }
+          </div>
+        }
+
+        } <!-- /else current round view -->
+
+      </div><!-- /right -->
+
+    </div><!-- /layout -->
+  }
+
+</div><!-- /mt -->
+
+<!-- ── Trade Confirmation Modal ──────────────────────────────────────── -->
+@if (pendingTransfer(); as trade) {
+  <div class="trade-backdrop" (click)="cancelPendingTransfer()">
+    <div class="trade-modal" (click)="$event.stopPropagation()">
+
+      <button class="trade-modal__close" (click)="cancelPendingTransfer()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <h2 class="trade-modal__title">Confirm Trade</h2>
+
+      <div class="trade-cards">
+
+        <!-- OUT -->
+        <div class="trade-card trade-card--out">
+          <span class="trade-card__badge trade-card__badge--out">OUT</span>
+          <div class="trade-card__avatar">
+            @if (!trade.out.imgError) {
+              <img [src]="trade.out.imageUrl" [alt]="trade.out.name" (error)="onImgError(trade.out)">
+            } @else {
+              <span>{{ getInitials(trade.out.name) }}</span>
+            }
+          </div>
+          <div class="trade-card__name">{{ trade.out.name }}</div>
+          <div class="trade-card__meta">
+            <span class="tag tag--teal">{{ trade.out.team }}</span>
+            <span class="tag tag--pos">{{ trade.out.position }}</span>
+          </div>
+          <div class="trade-card__price">${{ (priceMap().get(trade.out.player_id) ?? 0) | number:'1.1-1' }}M</div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="trade-arrow">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+
+        <!-- IN -->
+        <div class="trade-card trade-card--in">
+          <span class="trade-card__badge trade-card__badge--in">IN</span>
+          <div class="trade-card__avatar">
+            @if (!trade.in.imgError) {
+              <img [src]="trade.in.imageUrl" [alt]="trade.in.name" (error)="onImgError(trade.in)">
+            } @else {
+              <span>{{ getInitials(trade.in.name) }}</span>
+            }
+          </div>
+          <div class="trade-card__name">{{ trade.in.name }}</div>
+          <div class="trade-card__meta">
+            <span class="tag tag--teal">{{ trade.in.team }}</span>
+            <span class="tag tag--pos">{{ trade.in.position }}</span>
+          </div>
+          <div class="trade-card__price">${{ trade.in.price | number:'1.1-1' }}M</div>
+        </div>
+
+      </div>
+
+      <!-- Budget delta -->
+      <div class="trade-delta">
+        <span class="trade-delta__label">Budget after trade:</span>
+        <span class="trade-delta__val"
+              [class.trade-delta__val--ok]="remainingBudget() + (priceMap().get(trade.out.player_id) ?? 0) - trade.in.price >= 0"
+              [class.trade-delta__val--warn]="remainingBudget() + (priceMap().get(trade.out.player_id) ?? 0) - trade.in.price < 5">
+          ${{ (remainingBudget() + (priceMap().get(trade.out.player_id) ?? 0) - trade.in.price) | number:'1.1-1' }}M left
+        </span>
+      </div>
+
+      @if (transferError()) {
+        <p class="trade-modal__error">{{ transferError() }}</p>
+      }
+
+      <div class="trade-modal__actions">
+        <button class="trade-btn trade-btn--cancel" (click)="cancelPendingTransfer()" [disabled]="savingTransfer()">
+          Cancel
+        </button>
+        <button class="trade-btn trade-btn--confirm" (click)="confirmPendingTransfer()" [disabled]="savingTransfer()">
+          @if (savingTransfer()) {
+            <svg class="trade-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            Processing…
+          } @else {
+            Confirm Trade
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ── Captain Pick Modal ────────────────────────────────────────────── -->
+@if (captainModalOpen()) {
+  <div class="trade-backdrop" (click)="closeCaptainModal()">
+    <div class="cap-modal" (click)="$event.stopPropagation()">
+
+      <button class="trade-modal__close" (click)="closeCaptainModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <h3 class="cap-modal__title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        Select Captain
+      </h3>
+      <p class="cap-modal__sub">Captain gets 2× points</p>
+
+      <div class="cap-modal__list">
+        @for (player of localSlots().slice(0, 5); track player?.player_id) {
+          @if (player) {
+            <button class="cap-player"
+                    [class.cap-player--active]="pendingCaptainId() === player.player_id"
+                    [class.cap-player--locked]="hasPlayedInRound(player.player_id)"
+                    [disabled]="hasPlayedInRound(player.player_id)"
+                    (click)="pendingCaptainId.set(player.player_id)">
+              <div class="cap-player__img">
+                @if (!player.imgError) {
+                  <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                } @else {
+                  <span>{{ getInitials(player.name) }}</span>
+                }
+                @if (pendingCaptainId() === player.player_id) {
+                  <span class="cap-player__check">C</span>
+                }
+              </div>
+              <div class="cap-player__info">
+                <span class="cap-player__name">{{ player.name }}</span>
+                <span class="cap-player__meta">{{ player.team }} · {{ player.position }}</span>
+              </div>
+              @if (hasPlayedInRound(player.player_id)) {
+                <span class="cap-player__fp cap-player__fp--locked">Played</span>
+              } @else {
+                <span class="cap-player__fp">{{ player.avgFp | number:'1.1-1' }} avg</span>
+              }
+            </button>
+          }
+        }
+      </div>
+
+      <div class="trade-modal__actions">
+        <button class="trade-btn trade-btn--cancel" (click)="closeCaptainModal()">Cancel</button>
+        <button class="trade-btn trade-btn--confirm" (click)="confirmCaptain()" [disabled]="!pendingCaptainId()">
+          Confirm
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ── Player Popup Modal ────────────────────────────────────────────── -->
+@if (playerPopup(); as pop) {
+  <div class="popup-backdrop" (click)="playerPopup.set(null)">
+    <div class="player-popup" (click)="$event.stopPropagation()">
+
+      <button class="popup__close" (click)="playerPopup.set(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Head -->
+      <div class="popup__head">
+        <div class="popup__avatar">
+          @if (!pop.imgError) {
+            <img [src]="pop.imageUrl" [alt]="pop.name" (error)="onImgError(pop)">
+          } @else {
+            <span class="popup__initials">{{ getInitials(pop.name) }}</span>
+          }
+          @if (isLive(pop)) { <div class="popup__live-dot"></div> }
+          @if (captainPlayerId() === pop.player_id) { <div class="popup__cap-crown">C</div> }
+        </div>
+        <div class="popup__info">
+          <div class="popup__name">{{ pop.name }}</div>
+          <div class="popup__tags">
+            <span class="tag tag--teal">{{ pop.team }}</span>
+            <span class="tag tag--pos">{{ pop.position }}</span>
+          </div>
+          <div class="popup__slot">{{ getSlotLabel(pop) }}</div>
+        </div>
+      </div>
+
+      <!-- Stats breakdown -->
+      @if (getStatBreakdown(pop); as bd) {
+        <div class="popup__stats-head">
+          @if (isLive(pop)) {
+            <span class="popup__badge popup__badge--live"><span class="live-dot-sm"></span> LIVE</span>
+          } @else {
+            <span class="popup__badge popup__badge--final">Last Night</span>
+          }
+          <div class="popup__fp-row">
+            @if (bd.mult !== 1.0) {
+              <span class="popup__fp-base">{{ bd.total | number:'1.1-1' }}</span>
+              <span class="popup__fp-x">× {{ bd.mult }}</span>
+              <span class="popup__fp-eq">=</span>
+            }
+            <span class="popup__fp-final">{{ bd.multiplied | number:'1.1-1' }} FP</span>
+          </div>
+        </div>
+
+        <table class="popup__table">
+          <thead>
+            <tr><th>Stat</th><th>Value</th><th>Rate</th><th>FP</th></tr>
+          </thead>
+          <tbody>
+            @for (row of bd.rows; track row.label) {
+              <tr [class.popup__row--neg]="row.fp < 0" [class.popup__row--bonus]="row.multiplier.startsWith('+')">
+                <td>{{ row.label }}</td>
+                <td>{{ row.rawValue }}</td>
+                <td>{{ row.multiplier }}</td>
+                <td [class.popup__fp--neg]="row.fp < 0" [class.popup__fp--pos]="row.fp > 0">
+                  {{ row.fp > 0 ? '+' : '' }}{{ row.fp | number:'1.1-1' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="popup__total-row">
+              <td colspan="3">Total FP</td>
+              <td>{{ bd.multiplied | number:'1.1-1' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+      } @else if (getGameInfo(pop).type === 'scheduled') {
+        <div class="popup__scheduled">
+          <div class="popup__sched-label">Next Game</div>
+          <div class="popup__sched-text">{{ getGameInfo(pop).text }}</div>
+        </div>
+        <div class="popup__season">
+          <div class="popup__season-row"><span>PTS</span><span>{{ pop.stats.pts | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row"><span>REB</span><span>{{ pop.stats.reb | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row"><span>AST</span><span>{{ pop.stats.ast | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row popup__season-row--fp"><span>Avg FP</span><span>{{ pop.avgFp | number:'1.1-1' }}</span></div>
+        </div>
+      } @else {
+        <div class="popup__season">
+          <div class="popup__season-row"><span>PTS</span><span>{{ pop.stats.pts | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row"><span>REB</span><span>{{ pop.stats.reb | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row"><span>AST</span><span>{{ pop.stats.ast | number:'1.1-1' }}</span></div>
+          <div class="popup__season-row popup__season-row--fp"><span>Avg FP</span><span>{{ pop.avgFp | number:'1.1-1' }}</span></div>
+        </div>
+      }
+
+      <!-- Full profile button -->
+      <button class="popup__profile-btn" (click)="detailPlayerId.set(pop.player_id); playerPopup.set(null)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 8v4m0 4h.01"/>
+        </svg>
+        Full Player Profile
+      </button>
+
+      <!-- Actions -->
+      @if (gameday()?.transferWindowOpen || gameday()?.swapWindowOpen) {
+        <div class="popup__actions">
+          @if (!isPlayerSwapLocked(pop.player_id)) {
+            <button class="popup__swap-btn" (click)="openSwapFromPopup(pop)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+              </svg>
+              Swap Position
+            </button>
+          } @else {
+            <span class="popup__locked-label">🔒 Locked</span>
+          }
+          @if (gameday()?.transferWindowOpen) {
+            <button class="popup__transfer-btn" (click)="selectForTransfer(pop)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+              Transfer Out
+            </button>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- ── History stat popup ────────────────────────────────────────── -->
+@if (historyStatPopup(); as hsp) {
+  <div class="trade-backdrop" (click)="closeHistoryStatPopup()">
+    <div class="hsp-modal" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="hsp-modal__header">
+        <div class="hsp-modal__avatar">
+          @if (!hsp.player.imgError) {
+            <img [src]="hsp.player.imageUrl" [alt]="hsp.player.name" (error)="onImgError(hsp.player)">
+          } @else {
+            <span>{{ getInitials(hsp.player.name) }}</span>
+          }
+        </div>
+        <div class="hsp-modal__info">
+          <div class="hsp-modal__name">{{ hsp.player.name }}</div>
+          <div class="hsp-modal__meta">{{ hsp.player.team }} · {{ hsp.player.position }} · Slot {{ hsp.player.position_slot }}</div>
+        </div>
+        <button class="hsp-modal__close" (click)="closeHistoryStatPopup()">✕</button>
+      </div>
+
+      <!-- FP total -->
+      <div class="hsp-modal__fp-total">
+        <span class="hsp-modal__fp-num">{{ hsp.fp | number:'1.1-1' }}</span>
+        <span class="hsp-modal__fp-lbl">FP</span>
+        @if (viewingRoundDetail()?.captain_player_id === hsp.player.player_id) {
+          <span class="hsp-modal__mult">(×1.5 — Captain)</span>
+        } @else if (hsp.player.position_slot === 6) {
+          <span class="hsp-modal__mult">(×0.75 — 6th Man)</span>
+        } @else if (hsp.player.position_slot > 6) {
+          <span class="hsp-modal__mult">(×0.5 — Bench)</span>
+        }
+      </div>
+
+      @if (hsp.loading) {
+        <div class="hsp-modal__loading">Loading stats…</div>
+      } @else if (hsp.stats) {
+        <!-- Stat breakdown -->
+        <div class="hsp-modal__breakdown">
+          <div class="hsp-modal__breakdown-head">
+            <span>Stat</span><span>Value</span><span>FP</span>
+          </div>
+          @for (row of fpBreakdown(hsp.stats); track row.label) {
+            <div class="hsp-modal__row" [class.hsp-modal__row--neg]="row.fp < 0">
+              <span class="hsp-modal__row-label">{{ row.label }}</span>
+              <span class="hsp-modal__row-val">{{ row.value }}</span>
+              <span class="hsp-modal__row-fp">{{ row.fp > 0 ? '+' : '' }}{{ row.fp | number:'1.1-1' }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="hsp-modal__no-stats">No stats available for this round.</div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- Player Detail Popup -->
+<app-player-detail
+  [playerId]="detailPlayerId()"
+  (closed)="detailPlayerId.set(null)">
+</app-player-detail>

@@ -1,0 +1,96 @@
+<app-navbar />
+
+<div class="schedule">
+  <div class="schedule__inner">
+
+    <!-- ── Date navigation ──────────────────────────────────── -->
+    <div class="schedule__nav">
+      <button class="nav-btn" [disabled]="!prevDate()" (click)="goToPrev()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div class="schedule__date">
+        @if (loading()) {
+          <span class="date-skeleton"></span>
+        } @else {
+          <span class="date-label">{{ formatDate(date()) }}</span>
+        }
+      </div>
+
+      <button class="nav-btn" [disabled]="!nextDate()" (click)="goToNext()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ── Games list ────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="games-list">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="game-row game-row--skeleton">
+            <div class="skeleton sk-team"></div>
+            <div class="skeleton sk-score"></div>
+            <div class="skeleton sk-team"></div>
+          </div>
+        }
+      </div>
+    } @else if (games().length === 0) {
+      <div class="empty-state">
+        <p>No games for this date.</p>
+      </div>
+    } @else {
+      <div class="games-list">
+        @for (game of games(); track game.id) {
+          <div
+            class="game-row"
+            [class.game-row--clickable]="game.completed || game.live"
+            (click)="openBoxscore(game)"
+          >
+            <!-- Home team -->
+            <div class="game-team" [class.game-team--winner]="game.completed && game.homeScore > game.awayScore">
+              @if (game.homeLogo) {
+                <img class="game-team__logo" [src]="game.homeLogo" [alt]="game.homeTeam">
+              }
+              <span class="game-team__name">{{ game.homeTeam }}</span>
+            </div>
+
+            <!-- Score / time -->
+            <div class="game-center">
+              @if (game.completed || game.live) {
+                <span class="game-score">{{ game.homeScore }} – {{ game.awayScore }}</span>
+                <span class="game-status" [ngClass]="getStatusClass(game)">
+                  @if (game.live) { 🔴 } {{ game.status }}
+                </span>
+              } @else {
+                <span class="game-score game-score--time">{{ game.time || '–' }}</span>
+              }
+            </div>
+
+            <!-- Away team -->
+            <div class="game-team game-team--right" [class.game-team--winner]="game.completed && game.awayScore > game.homeScore">
+              <span class="game-team__name">{{ game.awayTeam }}</span>
+              @if (game.awayLogo) {
+                <img class="game-team__logo" [src]="game.awayLogo" [alt]="game.awayTeam">
+              }
+            </div>
+
+            @if (game.completed || game.live) {
+              <span class="stats-btn">Box Score</span>
+            }
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</div>
+
+@if (activeGame()) {
+  <app-boxscore-modal
+    [game]="activeGame()!"
+    (closed)="closeBoxscore()"
+  />
+}

@@ -1,0 +1,194 @@
+<div class="bs-backdrop" (click)="close()">
+  <div class="bs-modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="bs-header">
+      <div class="bs-header__team" [class.winner]="game.homeScore > game.awayScore">
+        @if (game.homeLogo) {
+          <img class="bs-logo" [src]="game.homeLogo" [alt]="game.homeTeam">
+        }
+        <span class="bs-header__abbr">{{ game.homeTeam }}</span>
+        <span class="bs-header__score">{{ game.homeScore }}</span>
+      </div>
+
+      <div class="bs-header__mid">
+        <span class="bs-header__status">{{ game.status }}</span>
+        <button class="bs-close" (click)="close()">✕</button>
+      </div>
+
+      <div class="bs-header__team bs-header__team--right" [class.winner]="game.awayScore > game.homeScore">
+        <span class="bs-header__score">{{ game.awayScore }}</span>
+        <span class="bs-header__abbr">{{ game.awayTeam }}</span>
+        @if (game.awayLogo) {
+          <img class="bs-logo" [src]="game.awayLogo" [alt]="game.awayTeam">
+        }
+      </div>
+    </div>
+
+    <!-- Team tabs -->
+    @if (!loading() && data()) {
+      <div class="bs-tabs">
+        <button class="bs-tab" [class.bs-tab--active]="activeTeam() === 'home'" (click)="switchTeam('home')">
+          @if (game.homeLogo) {
+            <img class="bs-tab-logo" [src]="game.homeLogo" [alt]="game.homeTeam">
+          }
+          {{ game.homeTeam }}
+        </button>
+        <button class="bs-tab" [class.bs-tab--active]="activeTeam() === 'away'" (click)="switchTeam('away')">
+          @if (game.awayLogo) {
+            <img class="bs-tab-logo" [src]="game.awayLogo" [alt]="game.awayTeam">
+          }
+          {{ game.awayTeam }}
+        </button>
+      </div>
+    }
+
+    <!-- Body -->
+    @if (loading()) {
+      <div class="bs-loading">Loading stats...</div>
+    } @else if (data() && players.length === 0) {
+      <div class="bs-loading">No stats available for this game.</div>
+    } @else if (data()) {
+      <div class="bs-tables">
+
+        @if (hasStarterInfo) {
+          @if (starters.length) {
+            <div class="bs-section">
+              <div class="bs-section-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                Starters
+              </div>
+              <div class="bs-table-wrap">
+                <table class="bs-table">
+                  <thead><tr>
+                    <th class="col-name">Player</th>
+                    <th>MIN</th><th>PTS</th><th>REB</th><th>AST</th>
+                    <th>STL</th><th>BLK</th><th>TO</th>
+                    <th>FG</th><th>3PM</th><th>FT</th>
+                    <th class="col-fp">FP</th>
+                  </tr></thead>
+                  <tbody>
+                    @for (p of starters; track p.name) {
+                      <tr>
+                        <td class="col-name">
+                          <div class="bs-player-cell">
+                            <div class="bs-avatar">
+                              <img [src]="headshotUrl(p.id)"
+                                   [alt]="p.name" (error)="$any($event.target).style.display='none'"/>
+                              @if (p.jersey) {
+                                <span class="bs-avatar__num">#{{ p.jersey }}</span>
+                              }
+                            </div>
+                            <span>{{ p.name }}</span>
+                          </div>
+                        </td>
+                        <td>{{ p.minutes }}</td>
+                        <td>{{ p.pts }}</td><td>{{ p.reb }}</td><td>{{ p.ast }}</td>
+                        <td>{{ p.stl }}</td><td>{{ p.blk }}</td><td>{{ p.to }}</td>
+                        <td>{{ p.fgm }}/{{ p.fga }}</td>
+                        <td>{{ p.fg3m }}</td>
+                        <td>{{ p.ftm }}/{{ p.fta }}</td>
+                        <td class="col-fp">{{ p.fantasy_points | number:'1.1-1' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+          @if (bench.length) {
+            <div class="bs-section">
+              <div class="bs-section-label bs-section-label--bench">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                Bench
+              </div>
+              <div class="bs-table-wrap">
+                <table class="bs-table">
+                  <thead><tr>
+                    <th class="col-name">Player</th>
+                    <th>MIN</th><th>PTS</th><th>REB</th><th>AST</th>
+                    <th>STL</th><th>BLK</th><th>TO</th>
+                    <th>FG</th><th>3PM</th><th>FT</th>
+                    <th class="col-fp">FP</th>
+                  </tr></thead>
+                  <tbody>
+                    @for (p of bench; track p.name) {
+                      <tr>
+                        <td class="col-name">
+                          <div class="bs-player-cell">
+                            <div class="bs-avatar">
+                              <img [src]="headshotUrl(p.id)"
+                                   [alt]="p.name" (error)="$any($event.target).style.display='none'"/>
+                              @if (p.jersey) {
+                                <span class="bs-avatar__num">#{{ p.jersey }}</span>
+                              }
+                            </div>
+                            <span>{{ p.name }}</span>
+                          </div>
+                        </td>
+                        <td>{{ p.minutes }}</td>
+                        <td>{{ p.pts }}</td><td>{{ p.reb }}</td><td>{{ p.ast }}</td>
+                        <td>{{ p.stl }}</td><td>{{ p.blk }}</td><td>{{ p.to }}</td>
+                        <td>{{ p.fgm }}/{{ p.fga }}</td>
+                        <td>{{ p.fg3m }}</td>
+                        <td>{{ p.ftm }}/{{ p.fta }}</td>
+                        <td class="col-fp">{{ p.fantasy_points | number:'1.1-1' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="bs-section">
+            <div class="bs-table-wrap">
+              <table class="bs-table">
+                <thead><tr>
+                  <th class="col-name">Player</th>
+                  <th>MIN</th><th>PTS</th><th>REB</th><th>AST</th>
+                  <th>STL</th><th>BLK</th><th>TO</th>
+                  <th>FG</th><th>3PM</th><th>FT</th>
+                  <th class="col-fp">FP</th>
+                </tr></thead>
+                <tbody>
+                  @for (p of players; track p.name) {
+                    <tr>
+                      <td class="col-name">
+                        <div class="bs-player-cell">
+                          <div class="bs-avatar">
+                            <img [src]="headshotUrl(p.id)"
+                                 [alt]="p.name" (error)="$any($event.target).style.display='none'"/>
+                            @if (p.jersey) {
+                              <span class="bs-avatar__num">#{{ p.jersey }}</span>
+                            }
+                          </div>
+                          <span>{{ p.name }}</span>
+                        </div>
+                      </td>
+                      <td>{{ p.minutes }}</td>
+                      <td>{{ p.pts }}</td><td>{{ p.reb }}</td><td>{{ p.ast }}</td>
+                      <td>{{ p.stl }}</td><td>{{ p.blk }}</td><td>{{ p.to }}</td>
+                      <td>{{ p.fgm }}/{{ p.fga }}</td>
+                      <td>{{ p.fg3m }}</td>
+                      <td>{{ p.ftm }}/{{ p.fta }}</td>
+                      <td class="col-fp">{{ p.fantasy_points | number:'1.1-1' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+      </div>
+    } @else if (!loading()) {
+      <div class="bs-loading">No stats available.</div>
+    }
+
+  </div>
+</div>

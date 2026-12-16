@@ -1,0 +1,465 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/typography' as *;
+
+// ================================================================
+// LANDING PAGE
+// ================================================================
+
+.landing {
+  background: $color-bg-base;
+  overflow-x: hidden;
+}
+
+// ════════════════════════════════════════════════════════════════
+// HERO
+// ════════════════════════════════════════════════════════════════
+.hero {
+  position:        relative;
+  min-height:      100vh;
+  display:         flex;
+  flex-direction:  column;
+  overflow:        hidden;
+  background:      $color-bg-base;
+}
+
+// ─── Court Background ────────────────────────────────────────
+.hero__court {
+  position:   absolute;
+  inset:      0;
+  opacity:    0.06;
+  pointer-events: none;
+
+  // Shared arc style
+  %arc {
+    position:     absolute;
+    border:       2px solid #fff;
+    border-radius: 50%;
+  }
+
+  .court__center-circle {
+    @extend %arc;
+    width:  320px;
+    height: 320px;
+    top:    50%;
+    left:   50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .court__midline {
+    position:   absolute;
+    top:        0;
+    bottom:     0;
+    left:       50%;
+    width:      2px;
+    background: #fff;
+    transform:  translateX(-50%);
+  }
+
+  .court__three-point-left {
+    @extend %arc;
+    width:  560px;
+    height: 560px;
+    top:    50%;
+    left:   -120px;
+    transform: translateY(-50%);
+    clip-path: inset(0 50% 0 0);
+  }
+
+  .court__three-point-right {
+    @extend %arc;
+    width:  560px;
+    height: 560px;
+    top:    50%;
+    right:  -120px;
+    transform: translateY(-50%);
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .court__paint-left {
+    position:   absolute;
+    left:       0;
+    top:        50%;
+    transform:  translateY(-50%);
+    width:      200px;
+    height:     280px;
+    border:     2px solid #fff;
+    border-left: none;
+  }
+
+  .court__paint-right {
+    position:   absolute;
+    right:      0;
+    top:        50%;
+    transform:  translateY(-50%);
+    width:      200px;
+    height:     280px;
+    border:     2px solid #fff;
+    border-right: none;
+  }
+}
+
+// ─── Gradient Overlay ─────────────────────────────────────────
+.hero__overlay {
+  position:   absolute;
+  inset:      0;
+  background: radial-gradient(
+      ellipse 80% 60% at 50% 40%,
+      rgba($color-accent-orange, 0.08) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba($color-bg-base, 0.5) 0%,
+      rgba($color-bg-base, 0.2) 40%,
+      rgba($color-bg-base, 0.85) 85%,
+      $color-bg-base 100%
+    );
+  pointer-events: none;
+}
+
+// ─── Navbar ───────────────────────────────────────────────────
+.hero__nav {
+  position:        relative;
+  z-index:         10;
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  padding:         $space-6 $space-10;
+  max-width:       $max-width;
+  width:           100%;
+  margin:          0 auto;
+}
+
+.nav__logo {
+  @include heading($font-size-2xl, 800);
+}
+
+.nav__links {
+  display:     flex;
+  align-items: center;
+  gap:         $space-8;
+
+  a {
+    color:       $color-text-muted;
+    font-size:   $font-size-md;
+    font-weight: $font-weight-medium;
+    transition:  $transition-fast;
+
+    &:hover { color: $color-text-primary; }
+  }
+}
+
+// ─── Logo ─────────────────────────────────────────────────────
+.logo__pick { color: $color-text-primary; }
+.logo__roll { color: $color-accent-orange; }
+
+// ─── Hero Content ─────────────────────────────────────────────
+.hero__content {
+  position:       relative;
+  z-index:        5;
+  flex:           1;
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  justify-content:center;
+  text-align:     center;
+  padding:        $space-16 $space-8;
+  max-width:      $max-width;
+  width:          100%;
+  margin:         0 auto;
+}
+
+.hero__badge {
+  margin-bottom: $space-6;
+}
+
+.hero__title {
+  @include heading($font-size-hero, 800);
+  margin-bottom:  $space-6;
+  line-height:    1.0;
+
+  &--accent {
+    color:           $color-accent-orange;
+    display:         block;
+    -webkit-text-stroke: 0;
+  }
+}
+
+.hero__subtitle {
+  font-size:     $font-size-lg;
+  color:         $color-text-muted;
+  line-height:   $line-height-loose;
+  margin-bottom: $space-10;
+  max-width:     600px;
+}
+
+// ─── CTA Buttons ──────────────────────────────────────────────
+.hero__cta {
+  display:       flex;
+  gap:           $space-4;
+  margin-bottom: $space-12;
+
+  .btn--lg {
+    min-width: 200px;
+  }
+}
+
+// ─── Hero Stats ───────────────────────────────────────────────
+.hero__stats {
+  display:     flex;
+  align-items: center;
+  gap:         $space-8;
+}
+
+.hero__stat {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            $space-1;
+}
+
+.hero__stat-number {
+  @include heading($font-size-2xl, 700);
+  color: $color-text-primary;
+}
+
+.hero__stat-label {
+  font-size: $font-size-sm;
+  color:     $color-text-muted;
+}
+
+.hero__stat-divider {
+  width:      1px;
+  height:     40px;
+  background: $color-border;
+}
+
+// ─── Scroll Indicator ─────────────────────────────────────────
+.hero__scroll {
+  position:       relative;
+  z-index:        5;
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            $space-2;
+  padding-bottom: $space-8;
+  color:          $color-text-muted;
+  font-size:      $font-size-sm;
+
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.scroll__arrow {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  width:  28px;
+  height: 28px;
+  border:        1px solid $color-border-light;
+  border-radius: $radius-full;
+  color:         $color-text-muted;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// FEATURES / HOW IT WORKS
+// ════════════════════════════════════════════════════════════════
+.features {
+  padding:    $space-24 0;
+  background: $color-bg-base;
+}
+
+.features__container {
+  max-width: $max-width;
+  margin:    0 auto;
+  padding:   0 $space-8;
+}
+
+.features__header {
+  text-align:    center;
+  margin-bottom: $space-16;
+}
+
+.features__eyebrow {
+  display:        inline-block;
+  font-size:      $font-size-sm;
+  font-weight:    $font-weight-semi;
+  color:          $color-accent-orange;
+  margin-bottom:  $space-3;
+}
+
+.features__title {
+  @include heading($font-size-3xl, 700);
+  margin-bottom: $space-4;
+}
+
+.features__subtitle {
+  font-size:   $font-size-lg;
+  color:       $color-text-muted;
+  line-height: $line-height-loose;
+}
+
+// ─── Feature Grid ─────────────────────────────────────────────
+.features__grid {
+  display:               grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:                   $space-6;
+}
+
+// ─── Feature Card ─────────────────────────────────────────────
+.feature-card {
+  position:      relative;
+  background:    $color-bg-surface;
+  border:        1px solid $color-border;
+  border-radius: $radius-xl;
+  padding:       $space-8;
+  overflow:      hidden;
+  transition:    $transition-normal;
+
+  &:hover {
+    border-color: rgba($color-accent-orange, 0.4);
+    transform:    translateY(-4px);
+    box-shadow:   $shadow-lg;
+
+    .feature-card__step {
+      color: $color-accent-orange;
+    }
+  }
+}
+
+.feature-card__step {
+  @include heading($font-size-4xl, 800);
+  color:         rgba($color-text-primary, 0.08);
+  line-height:   1;
+  margin-bottom: $space-4;
+  transition:    $transition-normal;
+}
+
+.feature-card__icon {
+  font-size:     2.5rem;
+  margin-bottom: $space-4;
+  display:       block;
+}
+
+.feature-card__title {
+  @include heading($font-size-xl, $font-weight-semi);
+  margin-bottom: $space-3;
+  color:         $color-text-primary;
+}
+
+.feature-card__desc {
+  font-size:   $font-size-md;
+  color:       $color-text-muted;
+  line-height: $line-height-loose;
+}
+
+// ════════════════════════════════════════════════════════════════
+// CTA BANNER
+// ════════════════════════════════════════════════════════════════
+.cta-banner {
+  padding:    $space-16 0;
+  background: linear-gradient(
+    135deg,
+    rgba($color-accent-orange, 0.12) 0%,
+    rgba($color-bg-surface, 0.6)     50%,
+    rgba($color-accent-teal, 0.08)   100%
+  );
+  border-top:    1px solid $color-border;
+  border-bottom: 1px solid $color-border;
+}
+
+.cta-banner__container {
+  max-width:       $max-width;
+  margin:          0 auto;
+  padding:         0 $space-8;
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             $space-8;
+}
+
+.cta-banner__title {
+  @include heading($font-size-3xl, 700);
+  margin-bottom: $space-2;
+}
+
+.cta-banner__sub {
+  color:     $color-text-muted;
+  font-size: $font-size-lg;
+}
+
+// ════════════════════════════════════════════════════════════════
+// FOOTER
+// ════════════════════════════════════════════════════════════════
+.footer {
+  background: $color-bg-surface;
+  border-top: 1px solid $color-border;
+  padding:    $space-16 0 0;
+}
+
+.footer__container {
+  max-width:       $max-width;
+  margin:          0 auto;
+  padding:         0 $space-8 $space-12;
+  display:         flex;
+  justify-content: space-between;
+  gap:             $space-16;
+}
+
+.footer__brand {
+  flex: 0 0 280px;
+}
+
+.footer__logo {
+  @include heading($font-size-2xl, 800);
+  margin-bottom: $space-3;
+}
+
+.footer__tagline {
+  color:     $color-text-muted;
+  font-size: $font-size-md;
+}
+
+.footer__links {
+  display: flex;
+  gap:     $space-16;
+}
+
+.footer__col {
+  display:        flex;
+  flex-direction: column;
+  gap:            $space-3;
+
+  h4 {
+    font-size:      $font-size-sm;
+    font-weight:    $font-weight-semi;
+    color:          $color-text-primary;
+    margin-bottom:  $space-1;
+  }
+
+  a {
+    font-size:  $font-size-sm;
+    color:      $color-text-muted;
+    transition: $transition-fast;
+
+    &:hover { color: $color-text-primary; }
+  }
+}
+
+.footer__bottom {
+  border-top: 1px solid $color-border;
+  padding:    $space-6 $space-8;
+  max-width:  $max-width;
+  margin:     0 auto;
+  display:    flex;
+  justify-content: space-between;
+
+  p {
+    font-size: $font-size-sm;
+    color:     $color-text-muted;
+  }
+}

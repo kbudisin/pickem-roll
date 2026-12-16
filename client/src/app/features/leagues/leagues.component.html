@@ -1,0 +1,518 @@
+<app-navbar />
+
+<div class="lg-page">
+  <div class="lg-layout" [class.lg-layout--chat]="selectedLeague()?.is_private">
+
+    <!-- ══════════════ LEFT SIDEBAR ══════════════ -->
+    <div class="lg-sidebar" [class.lg-sidebar--hidden]="mobileView() === 'standings'">
+
+      <!-- Panel 1: Actions -->
+      <div class="lg-actions-panel">
+        <button class="lg-action-btn lg-action-btn--primary" (click)="showCreateModal.set(true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Create League
+        </button>
+        <button class="lg-action-btn" (click)="showJoinModal.set(true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+          </svg>
+          Join League
+        </button>
+      </div>
+
+      <!-- Overall Global League -->
+      @if (myLeaguesLoad()) {
+        <div class="lg-sidebar-loading"><div class="spinner spinner--sm"></div></div>
+      } @else if (globalLeague()) {
+        <div class="lg-global-panel">
+          <p class="lg-panel-label">Global</p>
+          <div class="lg-list-item lg-list-item--global"
+               [class.lg-list-item--active]="selectedLeague()?.id === globalLeague()!.id"
+               (click)="openLeague(globalLeague()!)">
+            <div class="lg-list-avatar lg-list-avatar--global">🌍</div>
+            <div class="lg-list-info">
+              <span class="lg-list-name">{{ globalLeague()!.name }}</span>
+              <span class="lg-list-meta">🌐 Public</span>
+            </div>
+            @if (selectedLeague()?.id === globalLeague()!.id && myRankInLeague() !== null) {
+              <span class="lg-list-rank">#{{ myRankInLeague() }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Panel 2: My Leagues -->
+      <div class="lg-my-panel">
+        <p class="lg-panel-label">My Leagues</p>
+
+        @if (myLeaguesLoad()) {
+          <div class="lg-sidebar-loading"><div class="spinner spinner--sm"></div></div>
+        } @else if (myLeagues().length === 0) {
+          <div class="lg-sidebar-empty">
+            <span>You have no leagues.</span>
+            <button class="lg-action-btn lg-action-btn--primary" style="margin-top: 8px" (click)="showCreateModal.set(true)">Create</button>
+          </div>
+        } @else {
+          @for (league of myLeagues(); track league.id) {
+            <div class="lg-list-item"
+                 [class.lg-list-item--active]="selectedLeague()?.id === league.id"
+                 (click)="openLeague(league)">
+              <div class="lg-list-avatar">{{ league.name.charAt(0) }}</div>
+              <div class="lg-list-info">
+                <span class="lg-list-name">{{ league.name }}</span>
+                <span class="lg-list-meta">
+                  {{ league.is_private ? '🔒' : '🌐' }}
+                  <span class="badge" [class]="getStatusClass(league.status)">{{ getStatusLabel(league.status) }}</span>
+                </span>
+              </div>
+              @if (selectedLeague()?.id === league.id && myRankInLeague() !== null) {
+                <span class="lg-list-rank">#{{ myRankInLeague() }}</span>
+              }
+            </div>
+          }
+        }
+      </div>
+
+    </div>
+
+    <!-- ══════════════ MAIN: Standings ══════════════ -->
+    <div class="lg-main" [class.lg-main--active]="mobileView() === 'standings'">
+
+      <!-- Mobile back button -->
+      <button class="lg-mobile-back" (click)="backToList()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        All Leagues
+      </button>
+
+      @if (detailLoading()) {
+        <div class="lg-main-loading"><div class="spinner"></div></div>
+
+      } @else if (!selectedLeague()) {
+        <div class="lg-main-empty">
+          <div class="lg-main-empty__icon">🏆</div>
+          <p class="lg-main-empty__text">Select a league from the left</p>
+        </div>
+
+      } @else {
+
+        <!-- Head -->
+        <div class="lg-main-head">
+          <div class="lg-main-head__left">
+            <div class="lg-main-avatar">{{ selectedLeague()!.name.charAt(0) }}</div>
+            <div>
+              <h2 class="lg-main-title">{{ selectedLeague()!.name }}</h2>
+              <span class="lg-main-meta">
+                {{ selectedLeague()!.league_members.length }} members
+                · {{ selectedLeague()!.scoring_type }}
+                · {{ selectedLeague()!.is_private ? '🔒 Private' : '🌐 Public' }}
+              </span>
+            </div>
+          </div>
+          <div class="lg-main-head__right">
+            @if (!isOwner && !selectedLeague()?.is_global) {
+              <button class="lg-leave-btn" (click)="showLeaveConfirm.set(true)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+                Leave
+              </button>
+            }
+            @if (isOwner && selectedLeague()?.is_private) {
+              <div class="lg-gear-wrap">
+                <button class="lg-gear-btn" [class.lg-gear-btn--active]="showSettings()" (click)="toggleSettings()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                  </svg>
+                </button>
+                @if (showSettings()) {
+                  <div class="lg-settings-drop">
+                    <p class="lg-settings-label">Invite Code</p>
+                    <div class="lg-settings-code-row">
+                      <code class="invite-code">{{ selectedLeague()!.invite_code }}</code>
+                      <button class="btn-copy" (click)="copyCode(selectedLeague()!.invite_code)">
+                        {{ copiedCode() === selectedLeague()!.invite_code ? '✓' : 'Copy' }}
+                      </button>
+                    </div>
+                    <div class="lg-settings-info">
+                      @if (selectedLeague()!.max_teams) {
+                        <span>Max {{ selectedLeague()!.max_teams }} teams</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Standings Table -->
+        <div class="lg-standings">
+          <div class="stnds-table">
+          <div class="stnds-head">
+            <span class="col-rank">#</span>
+            <span class="col-team">Team</span>
+            <span class="col-manager">Manager</span>
+            <span class="col-round">Round Pts</span>
+            <span class="col-total">Total Pts</span>
+          </div>
+          @if (selectedLeague()!.league_members.length === 0) {
+            <div class="lg-standings-empty">No members in this league.</div>
+          } @else {
+            @for (member of selectedLeague()!.league_members; track member.user_id; let i = $index) {
+              <div class="stnds-row" [class.stnds-row--own]="member.user_id === currentUserId">
+
+                <div class="col-rank">
+                  <span class="rank-badge"
+                        [class.rank--gold]="i === 0"
+                        [class.rank--silver]="i === 1"
+                        [class.rank--bronze]="i === 2">{{ i + 1 }}</span>
+                </div>
+
+                @if (member.team) {
+                  <button class="col-team col-team--btn" (click)="openTeamPopup(member)">
+                    <div class="team-avatar">{{ member.team.name.charAt(0) }}</div>
+                    <div class="team-info">
+                      <span class="team-name">
+                        {{ member.team.name }}
+                        @if (member.user_id === currentUserId) { <span class="you-badge">YOU</span> }
+                      </span>
+                    </div>
+                  </button>
+                } @else {
+                  <div class="col-team">
+                    <div class="team-avatar team-avatar--empty">?</div>
+                    <div class="team-info"><span class="team-name team-name--muted">No team</span></div>
+                  </div>
+                }
+
+                <div class="col-manager" [class.col-manager--link]="!!member.team" (click)="openTeamPopup(member)">
+                  <span class="manager-name">
+                    &#64;{{ member.username }}
+                    @if (member.user_id === selectedLeague()!.owner_id) { <span class="owner-badge">👑</span> }
+                  </span>
+                </div>
+
+                <div class="col-round">
+                  <span class="round-pts">{{ member.team?.round_points ?? '—' }}</span>
+                </div>
+
+                <div class="col-total">
+                  <span class="total-pts">{{ member.team?.total_points ?? '—' }}</span>
+                </div>
+
+              </div>
+            }
+          }
+          </div><!-- /stnds-table -->
+        </div><!-- /lg-standings -->
+
+      }
+
+      <!-- Mobile chat FAB (private leagues only) -->
+      @if (selectedLeague()?.is_private) {
+        <button class="lg-chat-fab" (click)="mobileChatOpen.set(!mobileChatOpen())">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          @if (messages().length > 0) {
+            <span class="lg-chat-fab__dot"></span>
+          }
+        </button>
+      }
+    </div>
+
+    <!-- ══════════════ CHAT (private leagues only) ══════════════ -->
+    @if (selectedLeague()?.is_private) {
+      <div class="lg-chat-panel" [class.lg-chat-panel--mobile-open]="mobileChatOpen()">
+        <div class="lg-chat-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          Chat
+          <button class="lg-chat-close" (click)="mobileChatOpen.set(false)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="lg-chat-messages">
+          @if (messagesLoad()) {
+            <div class="lg-chat-loading"><div class="spinner spinner--sm"></div></div>
+          } @else if (messages().length === 0) {
+            <div class="lg-chat-empty">No messages yet. Be the first! 👋</div>
+          } @else {
+            @for (msg of messages(); track msg.id) {
+              <div class="chat-msg" [class.chat-msg--own]="msg.user_id === currentUserId">
+                @if (msg.user_id !== currentUserId) {
+                  <span class="chat-msg__author">{{ msg.profiles?.username ?? 'Unknown' }}</span>
+                }
+                <div class="chat-msg__bubble">{{ msg.content }}</div>
+                <span class="chat-msg__time">{{ formatTime(msg.created_at) }}</span>
+              </div>
+            }
+            <div #chatBottom></div>
+          }
+        </div>
+
+        <div class="lg-chat-input-row">
+          <textarea class="lg-chat-input" [(ngModel)]="messageText"
+                    placeholder="Write a message…" rows="1" maxlength="500"
+                    (keydown)="onChatKeydown($event)"></textarea>
+          <button class="lg-chat-send" (click)="sendMessage()" [disabled]="sendingMsg() || !messageText.trim()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- ══════════════ CREATE MODAL ══════════════ -->
+@if (showCreateModal()) {
+  <div class="lg-modal-backdrop" (click)="showCreateModal.set(false)">
+    <div class="lg-modal" (click)="$event.stopPropagation()">
+      <div class="lg-modal-head">
+        <h2 class="lg-modal-title">New League</h2>
+        <button class="lg-modal-close" (click)="showCreateModal.set(false)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      @if (createSuccess()) {
+        <div class="lg-modal-success">
+          <div class="success-icon">✓</div>
+          <h3>League created!</h3>
+          <p class="success-name">{{ createSuccess()!.name }}</p>
+          <div class="success-code-block">
+            <p class="success-code-label">Invite Code</p>
+            <div class="invite-row">
+              <code class="invite-code">{{ createSuccess()!.invite_code }}</code>
+              <button class="btn-copy" (click)="copyCode(createSuccess()!.invite_code)">
+                {{ copiedCode() === createSuccess()!.invite_code ? '✓ Copied' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+          <button class="btn btn--primary btn--full" (click)="dismissCreateSuccess()">Done</button>
+        </div>
+      } @else {
+        <div class="lg-modal-body">
+          <div class="form-field">
+            <label class="form-label">League name *</label>
+            <input class="form-input" type="text" [(ngModel)]="createName"
+                   placeholder="e.g. Friday Night Hoops" maxlength="60"
+                   (keyup.enter)="submitCreate()" autofocus/>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Max teams</label>
+            <input class="form-input form-input--short" type="number" [(ngModel)]="createMaxTeams"
+                   placeholder="Unlimited" min="2" max="100"/>
+            <span class="form-hint">Leave blank for unlimited</span>
+          </div>
+          <div class="form-field">
+            <label class="form-toggle">
+              <input type="checkbox" [(ngModel)]="createPrivate"/>
+              <span class="form-toggle__track"></span>
+              <span class="form-toggle__label">
+                Private league
+                <span class="form-toggle__hint">Requires an invite code to join</span>
+              </span>
+            </label>
+          </div>
+          @if (createError()) { <div class="alert alert--error">{{ createError() }}</div> }
+          <button class="btn btn--primary btn--full" (click)="submitCreate()" [disabled]="createLoading()">
+            @if (createLoading()) { <span class="btn-spinner"></span> }
+            Create League
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- ══════════════ TEAM POPUP ══════════════ -->
+@if (teamPopup(); as member) {
+  <div class="team-popup-backdrop" (click)="closeTeamPopup()">
+    <div class="team-popup" (click)="$event.stopPropagation()">
+
+      <div class="team-popup__head">
+        <div class="team-popup__head-left">
+          <div class="team-popup__owner-avatar">{{ member.username.charAt(0).toUpperCase() }}</div>
+          <div>
+            <h3 class="team-popup__name">{{ member.team!.name }}</h3>
+            <span class="team-popup__owner-label">
+              {{ member.username }}
+              @if (member.user_id === selectedLeague()!.owner_id) { 👑 }
+            </span>
+          </div>
+        </div>
+        <div class="team-popup__head-right">
+          <div class="team-popup__stat-inline">
+            <span class="team-popup__stat-inline-val">{{ member.team!.total_points | number:'1.0-0' }}</span>
+            <span class="team-popup__stat-inline-lbl">FP</span>
+          </div>
+          <button class="team-popup__close" (click)="closeTeamPopup()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="team-popup__body">
+
+        @if (popupRosterLoad()) {
+          <div class="team-popup__spinner"><div class="spinner spinner--sm"></div></div>
+        } @else if (popupRoster()) {
+          @if (getStarters(popupRoster()!).length) {
+            <p class="team-popup__section-lbl">Starting Five</p>
+            <div class="team-popup__roster">
+              @for (p of getStarters(popupRoster()!); track p.player_id) {
+                <div class="roster-row">
+                  <img class="roster-row__img" [src]="p.imageUrl" [alt]="p.name"
+                       onerror="this.style.opacity='0'"/>
+                  <div class="roster-row__info">
+                    <span class="roster-row__name">{{ p.name }}</span>
+                    <span class="roster-row__meta">{{ p.position }} · {{ p.team }}</span>
+                  </div>
+                  <span class="roster-row__fp">{{ p.avgFp | number:'1.1-1' }}</span>
+                </div>
+              }
+            </div>
+          }
+          @if (getBench(popupRoster()!).length) {
+            <p class="team-popup__section-lbl">Bench</p>
+            <div class="team-popup__roster">
+              @for (p of getBench(popupRoster()!); track p.player_id) {
+                <div class="roster-row roster-row--bench">
+                  <img class="roster-row__img" [src]="p.imageUrl" [alt]="p.name"
+                       onerror="this.style.opacity='0'"/>
+                  <div class="roster-row__info">
+                    <span class="roster-row__name">{{ p.name }}</span>
+                    <span class="roster-row__meta">{{ p.position }} · {{ p.team }}</span>
+                  </div>
+                  <span class="roster-row__fp">{{ p.avgFp | number:'1.1-1' }}</span>
+                </div>
+              }
+            </div>
+          }
+        }
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══════════════ LEAVE CONFIRM ══════════════ -->
+@if (showLeaveConfirm()) {
+  <div class="lg-modal-backdrop" (click)="showLeaveConfirm.set(false)">
+    <div class="leave-confirm-modal" (click)="$event.stopPropagation()">
+      <div class="leave-confirm-modal__icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h3 class="leave-confirm-modal__title">Leave League?</h3>
+      <p class="leave-confirm-modal__text">
+        Are you sure you want to leave <strong>{{ selectedLeague()?.name }}</strong>?
+        You can rejoin later with an invite code.
+      </p>
+      <div class="leave-confirm-modal__actions">
+        <button class="btn btn--ghost" (click)="showLeaveConfirm.set(false)" [disabled]="leaveLoading()">Cancel</button>
+        <button class="btn btn--danger" (click)="leaveLeague()" [disabled]="leaveLoading()">
+          @if (leaveLoading()) { <span class="btn-spinner"></span> }
+          Leave League
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══════════════ JOIN MODAL ══════════════ -->
+@if (showJoinModal()) {
+  <div class="lg-modal-backdrop" (click)="showJoinModal.set(false)">
+    <div class="lg-modal" (click)="$event.stopPropagation()">
+      <div class="lg-modal-head">
+        <h2 class="lg-modal-title">Join a League</h2>
+        <button class="lg-modal-close" (click)="showJoinModal.set(false)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      @if (joinSuccess()) {
+        <div class="lg-modal-success">
+          <div class="success-icon">✓</div>
+          <h3>You joined!</h3>
+          <p class="success-name">{{ joinSuccess()!.name }}</p>
+          <button class="btn btn--primary btn--full" (click)="dismissJoinSuccess()">Done</button>
+        </div>
+      } @else {
+        <div class="lg-modal-body">
+          <div class="form-field">
+            <label class="form-label">Invite Code</label>
+            <p class="form-hint" style="margin-bottom: 8px">Enter the 6-character code shared by the league owner.</p>
+            <div class="join-row">
+              <input class="form-input join-input" type="text" [(ngModel)]="joinCode"
+                     placeholder="ABC123" maxlength="6"
+                     style="text-transform:uppercase;letter-spacing:4px;font-size:20px;font-family:monospace;"
+                     (keyup.enter)="submitJoin()" autofocus/>
+              <button class="btn btn--primary" (click)="submitJoin()" [disabled]="joinLoading()">
+                @if (joinLoading()) { <span class="btn-spinner"></span> } Join
+              </button>
+            </div>
+          </div>
+          @if (joinError()) { <div class="alert alert--error">{{ joinError() }}</div> }
+
+          <!-- Public Leagues -->
+          <div class="join-public">
+            <div class="join-public-head">
+              <span class="form-label">Public Leagues</span>
+              <input class="form-input search-input" type="text" [(ngModel)]="publicSearch"
+                     placeholder="Search…" (input)="loadPublicLeagues()"/>
+            </div>
+            @if (publicLoading()) {
+              <div class="lg-sidebar-loading"><div class="spinner spinner--sm"></div></div>
+            } @else if (publicLeagues().length === 0) {
+              <p class="lg-chat-empty">No public leagues found.</p>
+            } @else {
+              <div class="public-table">
+                <div class="public-table__head">
+                  <span>League</span><span>Teams</span><span>Scoring</span><span></span>
+                </div>
+                @for (league of publicLeagues(); track league.id) {
+                  <div class="public-row">
+                    <div class="public-row__name">
+                      <div class="mini-avatar">{{ league.name.charAt(0) }}</div>
+                      <span>{{ league.name }}</span>
+                    </div>
+                    <span class="public-row__teams">{{ getMemberLabel(league) }}</span>
+                    <span class="public-row__scoring">{{ league.scoring_type }}</span>
+                    <button class="btn btn--outline btn--sm" [disabled]="league.is_full || joinLoading()"
+                            (click)="joinPublicLeague(league)">
+                      {{ league.is_full ? 'Full' : 'Join' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

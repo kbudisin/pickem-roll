@@ -1,0 +1,178 @@
+@use '../../../../styles/variables' as *;
+
+// ─── Boxscore Modal ────────────────────────────────────────────
+.bs-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: $z-modal; padding: $space-4;
+}
+
+.bs-modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  width: 100%; max-width: 900px; max-height: 88vh;
+  display: flex; flex-direction: column;
+  overflow: hidden; box-shadow: $shadow-lg;
+}
+
+.bs-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: $space-5 $space-6;
+  border-bottom: 1px solid $color-border; flex-shrink: 0;
+
+  &__team {
+    display: flex; align-items: center; gap: $space-3;
+    flex: 1; opacity: 0.5;
+    &.winner { opacity: 1; }
+    &--right { justify-content: flex-end; }
+  }
+
+  &__abbr {
+    font-family: $font-heading; font-size: $font-size-xl;
+    font-weight: $font-weight-bold; color: $color-text-primary;
+  }
+
+  &__score {
+    font-family: $font-heading; font-size: $font-size-3xl;
+    font-weight: $font-weight-bold; color: $color-text-primary; line-height: 1;
+  }
+
+  &__mid {
+    display: flex; flex-direction: column; align-items: center;
+    gap: $space-2; padding: 0 $space-4; flex-shrink: 0;
+  }
+
+  &__status {
+    font-size: $font-size-xs; color: $color-text-muted;
+  }
+}
+
+.bs-logo { width: 44px; height: 44px; object-fit: contain; }
+
+.bs-close {
+  background: $color-bg-elevated; border: 1px solid $color-border;
+  color: $color-text-muted; border-radius: $radius-sm;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: $font-size-sm; transition: $transition-fast;
+  &:hover { color: $color-text-primary; border-color: $color-border-light; }
+}
+
+// ─── Team Tabs ─────────────────────────────────────────────────
+.bs-tabs {
+  display: flex; border-bottom: 1px solid $color-border;
+  flex-shrink: 0; padding: 0 $space-6; gap: $space-1;
+}
+
+.bs-tab {
+  display: flex; align-items: center; gap: $space-2;
+  padding: $space-3 $space-5;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: $color-text-muted; font-family: $font-heading;
+  font-size: $font-size-md; font-weight: $font-weight-bold;
+  cursor: pointer; transition: $transition-fast;
+  margin-bottom: -1px;
+  &:hover { color: $color-text-primary; }
+  &--active { color: $color-accent-orange; border-bottom-color: $color-accent-orange; }
+}
+
+.bs-tab-logo { width: 22px; height: 22px; object-fit: contain; }
+
+// ─── Tables ────────────────────────────────────────────────────
+.bs-tables {
+  overflow-y: auto; padding: $space-4 $space-6 $space-6;
+  display: flex; flex-direction: column; gap: $space-5;
+}
+
+.bs-section { display: flex; flex-direction: column; gap: $space-2; }
+
+.bs-section-label {
+  display: flex; align-items: center; gap: $space-2;
+  font-size: $font-size-xs; font-weight: $font-weight-bold;
+  color: $color-accent-orange;
+  padding: $space-1 0;
+  svg { flex-shrink: 0; }
+  &--bench { color: $color-text-muted; }
+}
+
+.bs-loading {
+  padding: $space-10; text-align: center;
+  color: $color-text-muted; font-size: $font-size-sm;
+}
+
+.bs-table-wrap { overflow-x: auto; }
+
+.bs-table {
+  width: 100%; border-collapse: collapse; font-size: $font-size-sm;
+
+  th {
+    font-size: $font-size-xs; font-weight: $font-weight-semi;
+    color: $color-text-muted;
+    padding: $space-2 $space-3; text-align: right;
+    border-bottom: 1px solid $color-border; white-space: nowrap;
+    &.col-name { text-align: left; min-width: 160px; }
+    &.col-fp   { color: $color-text-primary; }
+  }
+
+  td {
+    padding: $space-2 $space-3; text-align: right;
+    color: $color-text-primary;
+    border-bottom: 1px solid rgba($color-border, 0.5); white-space: nowrap;
+    &.col-name { text-align: left; font-weight: $font-weight-semi; }
+    &.col-fp   { font-weight: $font-weight-bold; color: $color-text-primary; }
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: $color-bg-elevated; }
+}
+
+.bs-player-cell {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.bs-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top center;
+    background: $color-bg-elevated;
+  }
+
+  &__num {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: $color-bg-elevated;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: $color-text-muted;
+    font-size: 9px;
+    font-weight: $font-weight-bold;
+    padding: 1px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+// ─── Responsive ────────────────────────────────────────────────
+@media (max-width: 600px) {
+  .bs-table th, .bs-table td { font-size: 10px; padding: 6px 5px; }
+  .bs-table th.col-name, .bs-table td.col-name { width: 140px; min-width: 140px; max-width: 140px; overflow: hidden; }
+  .bs-avatar { width: 28px; height: 28px; img { width: 28px; height: 28px; } }
+  .bs-avatar__num { font-size: 7px; bottom: -6px; padding: 1px 3px; }
+  .bs-player-cell { gap: 6px; min-width: 0; }
+  .bs-player-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+}

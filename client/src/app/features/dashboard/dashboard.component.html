@@ -1,0 +1,558 @@
+<app-navbar />
+
+<div class="dashboard">
+  <div class="dashboard__inner">
+
+    <!-- ── Header ──────────────────────────────────────────── -->
+    <div class="dash__header">
+      <div class="dash__header-left">
+        <p class="dash__greeting">Welcome back,</p>
+        <h1 class="dash__title">{{ username }}</h1>
+      </div>
+    </div>
+
+    <!-- ── Cards Grid ──────────────────────────────────────── -->
+    <div class="dash__grid">
+
+      <!-- ── My Team ──────────────────────────────────────── -->
+      <div class="card card--team">
+        <div class="card__head">
+          <h2 class="card__title">My Team</h2>
+          @if (myTeam) {
+            <a routerLink="/my-team" class="card__link">View roster →</a>
+          }
+        </div>
+
+        @if (myTeam) {
+          <div class="team-stats">
+            <div class="team-stats__name">{{ myTeam.name }}</div>
+            <div class="team-stats__numbers">
+              <div class="stat-pill">
+                <span class="stat-pill__num">{{ myTeam.round_points | number:'1.1-1' }}</span>
+                <span class="stat-pill__label">Round pts</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-pill__num">{{ myTeam.total_points | number:'1.1-1' }}</span>
+                <span class="stat-pill__label">Total pts</span>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="card__empty">
+            <div class="card__empty-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+              </svg>
+            </div>
+            <p class="card__empty-text">You haven't created a team yet</p>
+            <a routerLink="/create-team" class="btn btn--orange">Create Team</a>
+          </div>
+        }
+      </div>
+
+      <!-- ── Best of Last Night ─────────────────────────────── -->
+      <div class="card card--best">
+        <div class="card__head">
+          <h2 class="card__title">Best of Last Night</h2>
+          <span class="card__badge badge--teal">Top Fantasy</span>
+        </div>
+
+        @if (gamesLoading()) {
+          <div class="skeleton-list">
+            <div class="skeleton-row skeleton-row--tall"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        } @else if (topPlayer()) {
+          <div class="best-player best-player--clickable" (click)="openScoringModal()">
+            <div class="best-player__avatar">
+              @if (topPlayer()!.playerId && !topPlayerImgErr()) {
+                <img
+                  class="best-player__photo"
+                  [src]="getHeadshotUrl(topPlayer()!.playerId)"
+                  [alt]="topPlayer()!.name"
+                  (error)="onTopPlayerImgError()"
+                >
+              } @else {
+                <span class="best-player__initials">{{ getInitials(topPlayer()!.name) }}</span>
+              }
+            </div>
+            <div class="best-player__info">
+              <div class="best-player__name">{{ topPlayer()!.name }}</div>
+              <div class="best-player__meta">
+                @if (topPlayer()!.teamLogo) {
+                  <img class="team-logo-sm" [src]="topPlayer()!.teamLogo" [alt]="topPlayer()!.team">
+                } @else {
+                  <span class="team-tag">{{ topPlayer()!.team }}</span>
+                }
+                <span class="pos-tag">{{ topPlayer()!.position }}</span>
+              </div>
+            </div>
+            <div class="best-player__pts">
+              <span class="pts-num">{{ topPlayer()!.points }}</span>
+              <span class="pts-label">FP</span>
+            </div>
+          </div>
+
+          <div class="best-player__stats">
+            <div class="mini-stat">
+              <span class="mini-stat__val">{{ topPlayer()!.stats.pts }}</span>
+              <span class="mini-stat__key">PTS</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat__val">{{ topPlayer()!.stats.reb }}</span>
+              <span class="mini-stat__key">REB</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat__val">{{ topPlayer()!.stats.ast }}</span>
+              <span class="mini-stat__key">AST</span>
+            </div>
+          </div>
+        } @else {
+          <div class="card__empty card__empty--sm">
+            <p class="card__empty-text">No data for last night's players.</p>
+          </div>
+        }
+      </div>
+
+      <!-- ── Last Games ───────────────────────────────────── -->
+      <div class="card card--results">
+        <div class="card__head">
+          <h2 class="card__title">Last Games</h2>
+          @if (!gamesLoading()) {
+            <span class="card__date">{{ gamesDate() }}</span>
+          }
+        </div>
+
+        @if (gamesLoading()) {
+          <div class="skeleton-list">
+            @for (i of [1,2,3,4]; track i) {
+              <div class="skeleton-row"></div>
+            }
+          </div>
+        } @else if (lastNightGames().length === 0) {
+          <div class="card__empty card__empty--sm">
+            <p class="card__empty-text">No recent games.</p>
+          </div>
+        } @else {
+          <div class="results-list">
+            @for (game of lastNightGames(); track game.id) {
+              <div class="result-row result-row--clickable" (click)="openBoxscore(game)">
+
+                <div class="result-row__side" [class.winner]="game.homeScore > game.awayScore">
+                  @if (game.homeLogo) {
+                    <img class="team-logo" [src]="game.homeLogo" [alt]="game.homeTeam">
+                  }
+                  <span class="result-row__team">{{ game.homeTeam }}</span>
+                </div>
+
+                <div class="result-row__center">
+                  <span class="result-row__score">{{ game.homeScore }} – {{ game.awayScore }}</span>
+                  <span class="result-row__status status--final">Final</span>
+                </div>
+
+                <div class="result-row__side result-row__side--right" [class.winner]="game.awayScore > game.homeScore">
+                  <span class="result-row__team">{{ game.awayTeam }}</span>
+                  @if (game.awayLogo) {
+                    <img class="team-logo" [src]="game.awayLogo" [alt]="game.awayTeam">
+                  }
+                </div>
+
+                <span class="stats-btn">Stats</span>
+
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ── Join / Create League ──────────────────────────── -->
+      <div class="card card--league">
+        <div class="card__head">
+          <h2 class="card__title">League</h2>
+        </div>
+
+        <!-- My leagues list -->
+        @if (myLeaguesLoad()) {
+          <div class="league-loading">
+            <span class="league-spinner"></span>
+          </div>
+        } @else if (myLeagues().length > 0) {
+          <div class="my-leagues-list">
+            @for (league of myLeagues(); track league.id) {
+              <a class="my-league-row" routerLink="/leagues">
+                <div class="my-league-avatar">{{ league.name.charAt(0) }}</div>
+                <div class="my-league-info">
+                  <span class="my-league-name">{{ league.name }}</span>
+                </div>
+                <div class="my-league-right">
+                  @if (myLeagueRanks().get(league.id); as rank) {
+                    <span class="my-league-rank">#{{ rank }}</span>
+                  }
+                  <span class="my-league-arrow">→</span>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="league-card__desc">
+            Join a league with friends or create your own to compete in a fantasy tournament.
+          </p>
+        }
+
+        <div class="league-card__actions">
+          <button class="btn btn--orange btn--league" (click)="openJoinModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            Join
+          </button>
+          <button class="btn btn--outline btn--league" (click)="openCreateModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            Create League
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Next Games ────────────────────────────────── -->
+      <div class="card card--today">
+        <div class="card__head">
+          <h2 class="card__title">Next Games</h2>
+          @if (!todayLoading()) {
+            <span class="card__date">{{ todayDate() }}</span>
+          }
+        </div>
+
+        @if (todayLoading()) {
+          <div class="skeleton-list">
+            @for (i of [1,2,3]; track i) { <div class="skeleton-row"></div> }
+          </div>
+        } @else if (todayGames().length === 0) {
+          <div class="card__empty card__empty--sm">
+            <p class="card__empty-text">No games today.</p>
+          </div>
+        } @else {
+          <div class="results-list">
+            @for (game of todayGames(); track game.id) {
+              <div class="result-row" [class.result-row--clickable]="game.live || game.completed" (click)="(game.live || game.completed) && openBoxscore(game)">
+
+                <div class="result-row__side" [class.winner]="game.completed && game.homeScore > game.awayScore">
+                  @if (game.homeLogo) {
+                    <img class="team-logo" [src]="game.homeLogo" [alt]="game.homeTeam">
+                  }
+                  <span class="result-row__team">{{ game.homeTeam }}</span>
+                </div>
+
+                <div class="result-row__center">
+                  @if (game.completed || game.live) {
+                    <span class="result-row__score">{{ game.homeScore }} – {{ game.awayScore }}</span>
+                  } @else {
+                    <span class="result-row__score result-row__score--time">{{ game.time || 'vs' }}</span>
+                  }
+                  <span class="result-row__status" [ngClass]="getStatusClass(game.status)">
+                    @if (game.live) { 🔴 } {{ game.status }}
+                  </span>
+                </div>
+
+                <div class="result-row__side result-row__side--right" [class.winner]="game.completed && game.awayScore > game.homeScore">
+                  <span class="result-row__team">{{ game.awayTeam }}</span>
+                  @if (game.awayLogo) {
+                    <img class="team-logo" [src]="game.awayLogo" [alt]="game.awayTeam">
+                  }
+                </div>
+
+                @if (game.live || game.completed) {
+                  <span class="stats-btn">Stats</span>
+                }
+
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ── Injury Report ─────────────────────────────────── -->
+      <div class="card card--injuries">
+        <div class="card__head">
+          <h2 class="card__title">Injury Report</h2>
+        </div>
+
+        @if (todayLoading()) {
+          <div class="skeleton-list">
+            @for (i of [1,2,3]; track i) { <div class="skeleton-row"></div> }
+          </div>
+        } @else if (injuries().length === 0) {
+          <div class="card__empty card__empty--sm">
+            <p class="card__empty-text">No injuries.</p>
+          </div>
+        } @else {
+          <div class="injury-list">
+            @for (inj of injuries(); track inj.player) {
+              <div class="injury-row">
+                <div class="injury-row__info">
+                  <span class="injury-row__name">{{ inj.player }}</span>
+                  <span class="injury-row__team">{{ inj.team }}</span>
+                </div>
+                <div class="injury-row__right">
+                  @if (inj.detail) {
+                    <span class="injury-row__detail">{{ inj.detail }}</span>
+                  }
+                  <span class="card__badge" [ngClass]="getInjuryClass(inj.status)">{{ inj.status }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+</div>
+
+@if (boxscoreGame()) {
+  <app-boxscore-modal
+    [game]="boxscoreGame()!"
+    [autoRefresh]="true"
+    (closed)="closeBoxscore()"
+  />
+}
+
+<!-- ── Scoring Breakdown Modal ───────────────────────────────── -->
+@if (showScoringModal() && topPlayer()) {
+  <div class="sc-backdrop" (click)="closeScoringModal()">
+    <div class="sc-modal" (click)="$event.stopPropagation()">
+
+      <div class="sc-header">
+        <div class="sc-header__player">
+          <div class="sc-header__avatar">
+            @if (topPlayer()!.playerId && !topPlayerImgErr()) {
+              <img class="best-player__photo" [src]="getHeadshotUrl(topPlayer()!.playerId)" [alt]="topPlayer()!.name">
+            } @else {
+              <span class="best-player__initials">{{ getInitials(topPlayer()!.name) }}</span>
+            }
+          </div>
+          <div>
+            <div class="sc-header__name">{{ topPlayer()!.name }}</div>
+            <div class="sc-header__meta">
+              @if (topPlayer()!.teamLogo) {
+                <img class="team-logo-sm" [src]="topPlayer()!.teamLogo" [alt]="topPlayer()!.team">
+              } @else {
+                <span class="team-tag">{{ topPlayer()!.team }}</span>
+              }
+              <span class="pos-tag">{{ topPlayer()!.position }}</span>
+            </div>
+          </div>
+        </div>
+        <button class="bs-close" (click)="closeScoringModal()">✕</button>
+      </div>
+
+      <div class="sc-body">
+        <div class="sc-section-label">Fantasy Points Breakdown</div>
+        <div class="sc-lines">
+          @for (line of getScoringBreakdown(); track line.label) {
+            <div class="sc-line" [class.sc-line--neg]="line.isNegative" [class.sc-line--bonus]="line.isBonus">
+              <span class="sc-line__label">{{ line.label }}</span>
+              <span class="sc-line__stat">{{ line.stat }}</span>
+              <span class="sc-line__mul">{{ line.multiplier }}</span>
+              <span class="sc-line__pts" [class.sc-line__pts--neg]="line.isNegative">
+                {{ line.earned > 0 ? '+' : '' }}{{ line.earned | number:'1.1-1' }}
+              </span>
+            </div>
+          }
+        </div>
+        <div class="sc-total">
+          <span class="sc-total__label">Total Fantasy Points</span>
+          <span class="sc-total__pts">{{ topPlayer()!.points | number:'1.1-1' }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ── Username Setup Modal ──────────────────────────────────── -->
+@if (showUsernameModal()) {
+  <div class="modal-backdrop">
+    <div class="modal">
+      <div class="modal__icon">🏀</div>
+      <h2 class="modal__title">Choose a Username</h2>
+      <p class="modal__subtitle">Choose a unique username that other managers will see.</p>
+
+      <div class="modal__field">
+        <input
+          class="modal__input"
+          [class.modal__input--error]="usernameError()"
+          type="text"
+          placeholder="npr. KingOfRolls"
+          [(ngModel)]="newUsername"
+          maxlength="20"
+          (keyup.enter)="saveUsername()"
+        />
+        @if (usernameError()) {
+          <span class="modal__error">{{ usernameError() }}</span>
+        }
+        <span class="modal__hint">3–20 characters, letters, numbers and underscores.</span>
+      </div>
+
+      <button class="modal__btn" (click)="saveUsername()" [disabled]="usernameLoading()">
+        @if (usernameLoading()) { <span class="btn-spinner"></span> }
+        Save Username
+      </button>
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════
+     JOIN LEAGUE MODAL
+════════════════════════════════════════════════════════════════ -->
+@if (showJoinModal()) {
+  <div class="lg-backdrop" (click)="closeJoinModal()">
+    <div class="lg-modal" (click)="$event.stopPropagation()">
+
+      <div class="lg-modal__head">
+        <h2 class="lg-modal__title">Join League</h2>
+        <button class="lg-modal__close" (click)="closeJoinModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      @if (joinSuccess()) {
+        <div class="lg-success">
+          <div class="lg-success__icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="lg-success__title">You joined successfully!</p>
+          <p class="lg-success__name">{{ joinSuccess()!.name }}</p>
+          <div class="lg-success__code-row">
+            <code class="lg-invite-code">{{ joinSuccess()!.invite_code }}</code>
+            <button class="lg-copy-btn" (click)="copyLeagueCode(joinSuccess()!.invite_code)">
+              {{ copiedLeagueCode() === joinSuccess()!.invite_code ? '✓ Copied' : 'Copy Code' }}
+            </button>
+          </div>
+          <button class="lg-btn lg-btn--outline" (click)="closeJoinModal()">Close</button>
+        </div>
+      } @else {
+        <div class="lg-field">
+          <label class="lg-label">Invite Code</label>
+          <div class="lg-code-row">
+            <input
+              class="lg-input lg-input--code"
+              type="text"
+              [(ngModel)]="joinCode"
+              placeholder="npr. ABC123"
+              maxlength="6"
+              (keyup.enter)="submitJoin()"
+              autofocus
+            />
+            <button class="lg-btn lg-btn--primary" (click)="submitJoin()" [disabled]="joinLoading()">
+              @if (joinLoading()) { <span class="lg-spinner"></span> }
+              Join
+            </button>
+          </div>
+          @if (joinError()) {
+            <span class="lg-error">{{ joinError() }}</span>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════
+     CREATE LEAGUE MODAL
+════════════════════════════════════════════════════════════════ -->
+@if (showCreateModal()) {
+  <div class="lg-backdrop" (click)="closeCreateModal()">
+    <div class="lg-modal" (click)="$event.stopPropagation()">
+
+      <div class="lg-modal__head">
+        <h2 class="lg-modal__title">Create League</h2>
+        <button class="lg-modal__close" (click)="closeCreateModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      @if (createSuccess()) {
+        <div class="lg-success">
+          <div class="lg-success__icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="lg-success__title">League created!</p>
+          <p class="lg-success__name">{{ createSuccess()!.name }}</p>
+          <p class="lg-success__sub">Share this code with your friends:</p>
+          <div class="lg-success__code-row">
+            <code class="lg-invite-code">{{ createSuccess()!.invite_code }}</code>
+            <button class="lg-copy-btn" (click)="copyLeagueCode(createSuccess()!.invite_code)">
+              {{ copiedLeagueCode() === createSuccess()!.invite_code ? '✓ Copied' : 'Copy' }}
+            </button>
+          </div>
+          <button class="lg-btn lg-btn--outline" (click)="closeCreateModal()">Close</button>
+        </div>
+      } @else {
+        <div class="lg-field">
+          <label class="lg-label">League name *</label>
+          <input
+            class="lg-input"
+            type="text"
+            [(ngModel)]="createName"
+            placeholder="npr. Friday Night Hoops"
+            maxlength="60"
+            (keyup.enter)="submitCreate()"
+            autofocus
+          />
+        </div>
+
+        <div class="lg-field">
+          <label class="lg-label">Max teams</label>
+          <input
+            class="lg-input lg-input--short"
+            type="number"
+            [(ngModel)]="createMaxTeams"
+            placeholder="Unlimited"
+            min="2"
+            max="100"
+          />
+          <span class="lg-hint">Leave blank for unlimited</span>
+        </div>
+
+        <div class="lg-field">
+          <label class="lg-toggle">
+            <input type="checkbox" [(ngModel)]="createPrivate" />
+            <span class="lg-toggle__track"></span>
+            <span class="lg-toggle__label">
+              Private league
+              <span class="lg-toggle__hint">Requires an invite code to join</span>
+            </span>
+          </label>
+        </div>
+
+        @if (createError()) {
+          <span class="lg-error">{{ createError() }}</span>
+        }
+
+        <button class="lg-btn lg-btn--primary lg-btn--full" (click)="submitCreate()" [disabled]="createLoading()">
+          @if (createLoading()) { <span class="lg-spinner"></span> }
+          Create League
+        </button>
+      }
+
+    </div>
+  </div>
+}
+

@@ -1,0 +1,287 @@
+<app-navbar />
+
+<div class="teams-players">
+  <div class="teams-players__inner">
+
+    <!-- ── Page Header ─────────────────────────────────────────── -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Teams &amp; Players</h1>
+      </div>
+      @if (!loading()) {
+        <div class="page-header__meta">
+          @if (activeTab() === 'players') {
+            <span class="page-header__count">{{ teamFilteredPlayers().length }} players</span>
+          } @else {
+            <span class="page-header__count">{{ teams().length }} teams</span>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── Tab Switcher ────────────────────────────────────────── -->
+    <div class="tab-switcher">
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'players'" (click)="switchTab('players')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        Players
+      </button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'teams'" (click)="switchTab('teams')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Teams
+      </button>
+    </div>
+
+    <!-- ══════════════════ PLAYERS TAB ══════════════════════════ -->
+    @if (activeTab() === 'players') {
+
+      <!-- Search + Team filter row -->
+      <div class="filters">
+        <div class="filters__search-wrap">
+          <svg class="filters__search-icon" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input class="filters__search" type="text"
+                 placeholder="Search by name or team…"
+                 [(ngModel)]="searchQuery"/>
+          @if (searchQuery) {
+            <button class="filters__clear" (click)="searchQuery = ''">×</button>
+          }
+        </div>
+
+        <!-- Team select -->
+        <div class="filters__team-wrap">
+          <select class="filters__team-select"
+                  [ngModel]="teamFilter()"
+                  (ngModelChange)="onTeamFilterChange($event)">
+            <option value="">All Teams</option>
+            @for (t of teams(); track t.abbr) {
+              <option [value]="t.abbr">{{ t.full }}</option>
+            }
+          </select>
+          @if (teamFilter()) {
+            <button class="filters__clear-team" (click)="onTeamFilterChange('')">×</button>
+          }
+        </div>
+      </div>
+
+      <!-- Position Tabs -->
+      <div class="position-tabs">
+        @for (pos of positions; track pos) {
+          <button class="position-tab"
+                  [class.position-tab--active]="positionFilter() === pos"
+                  (click)="onPositionChange(pos)">{{ pos }}</button>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (loading()) {
+        <div class="player-table__loading">
+          <div class="spinner"></div>
+          <p>Loading players…</p>
+        </div>
+      } @else if (error()) {
+        <div class="player-table__empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
+          </svg>
+          <p>{{ error() }}</p>
+          <button class="btn btn--ghost btn--sm" style="margin-top:12px" (click)="fetchPlayers()">Retry</button>
+        </div>
+      } @else {
+
+        <!-- Player Table -->
+        <div class="player-table-wrap">
+        <div class="player-table">
+          <div class="player-table__head">
+            <span class="col-player">Player</span>
+            <button class="col-stat col-stat--avgfp col-sortable" [class.col-stat--highlight]="sortBy() === 'avgPts'" (click)="onSortChange('avgPts')">
+              Avg FP <span class="sort-arrow">{{ sortBy() === 'avgPts' ? '↓' : '' }}</span>
+            </button>
+            <button class="col-stat col-stat--pts col-sortable" [class.col-stat--highlight]="sortBy() === 'pts'" (click)="onSortChange('pts')">
+              PTS <span class="sort-arrow">{{ sortBy() === 'pts' ? '↓' : '' }}</span>
+            </button>
+            <button class="col-stat col-stat--reb col-sortable" [class.col-stat--highlight]="sortBy() === 'reb'" (click)="onSortChange('reb')">
+              REB <span class="sort-arrow">{{ sortBy() === 'reb' ? '↓' : '' }}</span>
+            </button>
+            <button class="col-stat col-stat--ast col-sortable" [class.col-stat--highlight]="sortBy() === 'ast'" (click)="onSortChange('ast')">
+              AST <span class="sort-arrow">{{ sortBy() === 'ast' ? '↓' : '' }}</span>
+            </button>
+            <button class="col-stat col-stat--stl col-sortable" [class.col-stat--highlight]="sortBy() === 'stl'" (click)="onSortChange('stl')">
+              STL <span class="sort-arrow">{{ sortBy() === 'stl' ? '↓' : '' }}</span>
+            </button>
+            <button class="col-stat col-stat--blk col-sortable" [class.col-stat--highlight]="sortBy() === 'blk'" (click)="onSortChange('blk')">
+              BLK <span class="sort-arrow">{{ sortBy() === 'blk' ? '↓' : '' }}</span>
+            </button>
+          </div>
+
+          @for (player of pagedPlayers(); track player.id; let i = $index) {
+            <div class="player-row" (click)="openDetail(player)">
+              <div class="player-row__rank">{{ firstOnPage() + i }}</div>
+              <div class="player-row__player">
+                <div class="player-row__avatar"
+                     [style.background]="'linear-gradient(135deg, ' + getPositionColor(player.position) + '66, ' + getPositionColor(player.position) + '33)'">
+                  <img class="player-row__avatar-img" [src]="player.imageUrl" [alt]="player.name" (error)="onImgError($event)"/>
+                  @if (player.jersey) {
+                    <span class="player-row__jersey-num">#{{ player.jersey }}</span>
+                  }
+                </div>
+                <div class="player-row__info">
+                  <span class="player-row__name">{{ player.name }}</span>
+                  <div class="player-row__meta">
+                    <span class="tag tag--team">{{ player.team }}</span>
+                    <span class="tag tag--pos" [style.color]="getPositionColor(player.position)">{{ player.position }}</span>
+                    @if (player.games > 0) {
+                      <span class="tag tag--gp">{{ player.games }} GP</span>
+                    }
+                  </div>
+                </div>
+              </div>
+              <span class="col-stat col-stat--avgfp" [class.col-stat--highlight]="sortBy() === 'avgPts'">{{ player.avgPts }}</span>
+              <span class="col-stat col-stat--pts" [class.col-stat--highlight]="sortBy() === 'pts'">{{ player.stats.pts }}</span>
+              <span class="col-stat col-stat--reb" [class.col-stat--highlight]="sortBy() === 'reb'">{{ player.stats.reb }}</span>
+              <span class="col-stat col-stat--ast" [class.col-stat--highlight]="sortBy() === 'ast'">{{ player.stats.ast }}</span>
+              <span class="col-stat col-stat--stl" [class.col-stat--highlight]="sortBy() === 'stl'">{{ player.stats.stl }}</span>
+              <span class="col-stat col-stat--blk" [class.col-stat--highlight]="sortBy() === 'blk'">{{ player.stats.blk }}</span>
+            </div>
+          }
+
+          @if (pagedPlayers().length === 0) {
+            <div class="player-table__empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <p>No players found. Try a different search.</p>
+            </div>
+          }
+        </div>
+        </div><!-- /player-table-wrap -->
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="pagination">
+            <span class="pagination__info">{{ firstOnPage() }}–{{ lastOnPage() }} of {{ teamFilteredPlayers().length }}</span>
+            <div class="pagination__controls">
+              <button class="pagination__btn" [disabled]="currentPage() === 0" (click)="goToPage(currentPage() - 1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              @for (pg of pageNumbers(); track pg; let idx = $index) {
+                @if (idx > 0 && pg - pageNumbers()[idx - 1] > 1) {
+                  <span class="pagination__ellipsis">…</span>
+                }
+                <button class="pagination__btn pagination__btn--num"
+                        [class.pagination__btn--active]="currentPage() === pg"
+                        (click)="goToPage(pg)">{{ pg + 1 }}</button>
+              }
+              <button class="pagination__btn" [disabled]="currentPage() === totalPages() - 1" (click)="goToPage(currentPage() + 1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    }
+
+    <!-- ══════════════════ TEAMS TAB ════════════════════════════ -->
+    @if (activeTab() === 'teams') {
+      @if (loading()) {
+        <div class="player-table__loading">
+          <div class="spinner"></div>
+          <p>Loading teams…</p>
+        </div>
+      } @else {
+        <div class="divisions-layout">
+          @for (division of teamsByDivision(); track division.name) {
+            <div class="division">
+              <h3 class="division__title">{{ division.name }}</h3>
+              @for (team of division.teams; track team.abbr) {
+                <button class="team-list-row" (click)="openTeamDetail(team)">
+                  <img class="team-list-row__logo" [src]="team.logoUrl" [alt]="team.full" (error)="onLogoError($event)"/>
+                  <span class="team-list-row__name">{{ team.full }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+
+  </div>
+</div>
+
+
+<!-- ══════════════ PLAYER DETAIL MODAL ═════════════════════════ -->
+@if (selectedPlayer()) {
+  <div class="detail-backdrop" (click)="closeDetail()">
+    <div class="detail-modal" (click)="$event.stopPropagation()">
+
+      <button class="detail-modal__close" (click)="closeDetail()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div class="detail-hero">
+        <app-jersey-icon
+          [teamAbbr]="selectedPlayer()!.team"
+          [number]="selectedPlayer()!.jersey"
+          class="detail-jersey">
+        </app-jersey-icon>
+        <div class="detail-hero__info">
+          <h2 class="detail-hero__name">{{ selectedPlayer()!.name }}</h2>
+          <div class="detail-hero__tags">
+            <span class="tag tag--team">{{ selectedPlayer()!.team }}</span>
+            <span class="detail-pos-badge"
+                  [style.background]="getPositionColor(selectedPlayer()!.position) + '33'"
+                  [style.color]="getPositionColor(selectedPlayer()!.position)">
+              {{ selectedPlayer()!.position }}
+            </span>
+          </div>
+          <p class="detail-team-full">{{ selectedPlayer()!.teamFull }}</p>
+        </div>
+        <div class="detail-hero__fp">
+          <span class="detail-hero__fp-num">{{ selectedPlayer()!.avgPts }}</span>
+          <span class="detail-hero__fp-label">Avg FP / game</span>
+        </div>
+      </div>
+
+      <div class="detail-stats">
+        <div class="detail-stat detail-stat--gp">
+          <span class="detail-stat__val">{{ selectedPlayer()!.games }}</span>
+          <span class="detail-stat__key">GP</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat__val">{{ selectedPlayer()!.stats.pts }}</span>
+          <span class="detail-stat__key">PTS</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat__val">{{ selectedPlayer()!.stats.reb }}</span>
+          <span class="detail-stat__key">REB</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat__val">{{ selectedPlayer()!.stats.ast }}</span>
+          <span class="detail-stat__key">AST</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat__val">{{ selectedPlayer()!.stats.stl }}</span>
+          <span class="detail-stat__key">STL</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat__val">{{ selectedPlayer()!.stats.blk }}</span>
+          <span class="detail-stat__key">BLK</span>
+        </div>
+      </div>
+
+      <div class="detail-footer">
+        <p class="detail-footer__note">Visit My Team to transfer this player into your squad.</p>
+      </div>
+
+    </div>
+  </div>
+}

@@ -1,0 +1,195 @@
+@use '../../../styles/variables' as *;
+
+.schedule {
+  min-height: calc(100vh - #{$navbar-height});
+  background: $color-bg-base;
+  padding: $space-8 0 $space-16;
+}
+
+.schedule__inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 $space-6;
+}
+
+// ─── Date navigation ──────────────────────────────────────────
+.schedule__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  margin-bottom: $space-8;
+}
+
+.schedule__date {
+  min-width: 160px;
+  text-align: center;
+}
+
+.date-label {
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.date-skeleton {
+  display: inline-block;
+  width: 160px;
+  height: 24px;
+  border-radius: $radius-sm;
+  background: linear-gradient(90deg, $color-bg-elevated 25%, $color-bg-base 50%, $color-bg-elevated 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.nav-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  cursor: pointer;
+  transition: $transition-fast;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background: $color-bg-elevated;
+    border-color: $color-border-light;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+// ─── Games list ──────────────────────────────────────────────
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  transition: $transition-fast;
+
+  &--clickable {
+    cursor: pointer;
+    &:hover { background: $color-bg-elevated; border-color: $color-border-light; }
+  }
+
+  &--skeleton {
+    height: 68px;
+    background: linear-gradient(90deg, $color-bg-surface 25%, $color-bg-elevated 50%, $color-bg-surface 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border: none;
+  }
+}
+
+.game-team {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  flex: 1;
+  min-width: 0;
+  color: $color-text-muted;
+
+  &--right {
+    justify-content: flex-end;
+  }
+
+  &--winner .game-team__name {
+    color: $color-text-primary;
+  }
+
+  &__logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-family: $font-heading;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.game-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 110px;
+}
+
+.game-score {
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  white-space: nowrap;
+
+  &--time {
+    font-size: $font-size-md;
+    color: $color-text-muted;
+  }
+}
+
+.game-status {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.stats-btn {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-accent-teal;
+  background: rgba($color-accent-teal, 0.1);
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: $transition-fast;
+
+  .game-row--clickable:hover & { background: rgba($color-accent-teal, 0.2); }
+}
+
+// ─── Status colors ────────────────────────────────────────────
+.status--final    { color: $color-text-subtle !important; }
+.status--live     { color: $color-success !important; }
+.status--upcoming { color: $color-text-muted !important; }
+
+// ─── Empty state ──────────────────────────────────────────────
+.empty-state {
+  padding: $space-12;
+  text-align: center;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+// ─── Skeleton ────────────────────────────────────────────────
+.skeleton { border-radius: $radius-sm; background: $color-bg-elevated; }
+.sk-team  { flex: 1; height: 20px; }
+.sk-score { width: 100px; height: 28px; flex-shrink: 0; }
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+

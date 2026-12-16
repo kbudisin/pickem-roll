@@ -1,0 +1,133 @@
+<app-navbar />
+
+<div class="standings">
+  <div class="standings__inner">
+
+    <!-- ── Header ───────────────────────────────────────────────── -->
+    <div class="standings-header">
+      <div>
+        <p class="standings-header__label">League</p>
+        <h1 class="standings-header__title">Standings</h1>
+      </div>
+
+      @if (leagues().length > 1) {
+        <div class="league-tabs">
+          @for (lg of leagues(); track lg.id) {
+            <button
+              class="league-tab"
+              [class.league-tab--active]="selectedLeague()?.id === lg.id"
+              (click)="selectLeague(lg)">
+              {{ lg.name }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── Loading ────────────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="standings-loading">
+        <div class="skeleton-podium">
+          @for (i of [1,2,3]; track i) {
+            <div class="skeleton-card"></div>
+          }
+        </div>
+      </div>
+    } @else if (!selectedLeague()) {
+      <!-- ── No leagues ──────────────────────────────────────────── -->
+      <div class="standings-empty">
+        <div class="standings-empty__icon">🏆</div>
+        <p class="standings-empty__title">No league yet</p>
+        <p class="standings-empty__sub">Join or create a league from the dashboard to see standings.</p>
+      </div>
+    } @else {
+
+      <!-- ── Top 3 Podium ─────────────────────────────────────────── -->
+      @if (standings().length >= 3) {
+        <div class="podium">
+          @for (entry of standings().slice(0, 3); track entry.rank) {
+            <div class="podium-card"
+                 [ngClass]="['podium-card--' + entry.rank, entry.isCurrentUser ? 'podium-card--own' : '']">
+              <div class="podium-card__rank">
+                @if (entry.rank === 1) { 🥇 }
+                @if (entry.rank === 2) { 🥈 }
+                @if (entry.rank === 3) { 🥉 }
+              </div>
+              <div class="podium-card__team">{{ entry.teamName }}</div>
+              <div class="podium-card__manager">&#64;{{ entry.manager }}</div>
+              <div class="podium-card__pts">
+                <span class="podium-card__pts-num">{{ entry.totalPts }}</span>
+                <span class="podium-card__pts-label">total pts</span>
+              </div>
+              <div class="podium-card__round">+{{ entry.roundPts }} this round</div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Full Table ────────────────────────────────────────────── -->
+      @if (standingsLoading()) {
+        <div class="standings-table-loading">Loading standings…</div>
+      } @else if (standings().length === 0) {
+        <div class="standings-empty">
+          <p class="standings-empty__sub">No teams in this league yet.</p>
+        </div>
+      } @else {
+        <div class="standings-table">
+          <!-- Table header -->
+          <div class="standings-table__head">
+            <span class="col-rank">#</span>
+            <span class="col-team">Team</span>
+            <span class="col-manager">Manager</span>
+            <span class="col-round">Round Pts</span>
+            <span class="col-total">Total Pts</span>
+          </div>
+
+          <!-- Rows -->
+          @for (entry of standings(); track entry.teamId) {
+            <div class="standings-row" [class.standings-row--own]="entry.isCurrentUser">
+              <!-- Rank -->
+              <div class="col-rank">
+                <span class="rank-badge" [ngClass]="getRankClass(entry.rank)">{{ entry.rank }}</span>
+              </div>
+
+              <!-- Team -->
+              <div class="col-team">
+                <div class="team-avatar">{{ entry.teamName.charAt(0) }}</div>
+                <div class="team-info">
+                  <span class="team-name">
+                    {{ entry.teamName }}
+                    @if (entry.isCurrentUser) {
+                      <span class="you-badge">YOU</span>
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <!-- Manager -->
+              <div class="col-manager">
+                <span class="manager-name">&#64;{{ entry.manager }}</span>
+              </div>
+
+              <!-- Round pts -->
+              <div class="col-round">
+                <span class="round-pts">{{ entry.roundPts }}</span>
+              </div>
+
+              <!-- Total pts -->
+              <div class="col-total">
+                <span class="total-pts">{{ entry.totalPts }}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <p class="standings-note">
+          Standings update live via Realtime. Round points reflect today's games.
+        </p>
+      }
+
+    }
+
+  </div>
+</div>

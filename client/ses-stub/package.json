@@ -1,0 +1,12 @@
+{
+  "name": "ses",
+  "version": "99.0.0",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./lockdown-install": "./lockdown-install.js",
+    "./dist/lockdown-install": "./lockdown-install.js",
+    "./dist/lockdown.cjs": "./index.js",
+    "./dist/ses.cjs": "./index.js"
+  }
+}

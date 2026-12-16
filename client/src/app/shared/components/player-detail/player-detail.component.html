@@ -1,0 +1,171 @@
+@if (playerId) {
+  <div class="pd-backdrop" (click)="close()">
+    <div class="pd-modal" (click)="$event.stopPropagation()">
+
+      <!-- Close -->
+      <button class="pd-close" (click)="close()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      @if (loading()) {
+        <div class="pd-loading">
+          <div class="pd-spinner"></div>
+        </div>
+      } @else {
+        @if (player(); as p) {
+
+          <!-- Header -->
+          <div class="pd-header">
+            <div class="pd-avatar">
+              @if (!imgError) {
+                <img [src]="imageUrl" [alt]="p.fullName" (error)="onImgError()">
+              } @else {
+                <span class="pd-initials">{{ getInitials(p.fullName) }}</span>
+              }
+            </div>
+            <div class="pd-info">
+              <div class="pd-name">{{ p.fullName }}</div>
+              <div class="pd-meta">{{ p.position }} · {{ p.team?.abbreviation || '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Quick stats bar -->
+          <div class="pd-quick">
+            <div class="pd-stat">
+              <span class="pd-stat__val">${{ p.price }}M</span>
+              <span class="pd-stat__lbl">PRICE</span>
+            </div>
+            <div class="pd-stat">
+              <span class="pd-stat__val">{{ p.stats?.fantasy_ppg || 0 | number:'1.1-1' }}</span>
+              <span class="pd-stat__lbl">AVG FPT</span>
+            </div>
+            <div class="pd-stat">
+              <span class="pd-stat__val">{{ p.stats?.games || 0 }}</span>
+              <span class="pd-stat__lbl">GAMES</span>
+            </div>
+            <div class="pd-stat">
+              <span class="pd-stat__val">{{ p.stats?.pts || 0 | number:'1.1-1' }}</span>
+              <span class="pd-stat__lbl">PTS</span>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="pd-tabs">
+            <button class="pd-tab" [class.pd-tab--active]="activeTab() === 'info'" (click)="activeTab.set('info')">Info</button>
+            <button class="pd-tab" [class.pd-tab--active]="activeTab() === 'game'" (click)="activeTab.set('game')">Games</button>
+          </div>
+
+          <!-- INFO TAB -->
+          @if (activeTab() === 'info') {
+            <div class="pd-content">
+
+              <!-- Next Games -->
+              @if (nextGames().length) {
+                <div class="pd-section">
+                  <div class="pd-section__title">NEXT {{ nextGames().length }} GAMES</div>
+                  <div class="pd-next">
+                    @for (g of nextGames(); track g.gameDate + g.opponent) {
+                      <div class="pd-next__game">
+                        <span class="pd-next__date">{{ formatDate(g.gameDate) }}</span>
+                        <span class="pd-next__time">{{ g.gameTime || '' }}</span>
+                        <span class="pd-next__opp">{{ g.isHome ? 'vs' : '@' }} {{ g.opponent }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Trend -->
+              @if (roundAvgs().length > 0) {
+                <div class="pd-section">
+                  <div class="pd-section__title">TREND</div>
+                  <div class="pd-trend-stats">
+                    <div class="pd-trend-pill">
+                      <span class="pd-trend-pill__lbl">LAST 5 AVG</span>
+                      <span class="pd-trend-pill__val">{{ last5Avg() | number:'1.1-2' }}</span>
+                    </div>
+                    <div class="pd-trend-pill">
+                      <span class="pd-trend-pill__lbl">LAST 10 AVG</span>
+                      <span class="pd-trend-pill__val">{{ last10Avg() | number:'1.1-2' }}</span>
+                    </div>
+                  </div>
+                  <div class="pd-chart">
+                    @for (r of roundAvgs(); track r.round) {
+                      <div class="pd-bar-col">
+                        <span class="pd-bar-val">{{ r.avgFp | number:'1.1-1' }}</span>
+                        <div class="pd-bar" [style.height.%]="barHeight(r.avgFp)"></div>
+                        <span class="pd-bar-lbl">R{{ r.round }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Season Stats -->
+              @if (p.stats) {
+                <div class="pd-section">
+                  <div class="pd-section__title">SEASON AVERAGES</div>
+                  <div class="pd-season-grid">
+                    <div class="pd-sg"><span class="pd-sg__v">{{ p.stats.pts | number:'1.1-1' }}</span><span class="pd-sg__l">PTS</span></div>
+                    <div class="pd-sg"><span class="pd-sg__v">{{ p.stats.reb | number:'1.1-1' }}</span><span class="pd-sg__l">REB</span></div>
+                    <div class="pd-sg"><span class="pd-sg__v">{{ p.stats.ast | number:'1.1-1' }}</span><span class="pd-sg__l">AST</span></div>
+                    <div class="pd-sg"><span class="pd-sg__v">{{ p.stats.stl | number:'1.1-1' }}</span><span class="pd-sg__l">STL</span></div>
+                    <div class="pd-sg"><span class="pd-sg__v">{{ p.stats.blk | number:'1.1-1' }}</span><span class="pd-sg__l">BLK</span></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- GAMES TAB -->
+          @if (activeTab() === 'game') {
+            <div class="pd-content">
+              @if (history().length === 0) {
+                <div class="pd-empty">No games played yet</div>
+              } @else {
+                <div class="pd-table-wrap">
+                  <table class="pd-table">
+                    <thead>
+                      <tr>
+                        <th>R</th>
+                        <th>VS</th>
+                        <th>FPT</th>
+                        <th>MIN</th>
+                        <th>PTS</th>
+                        <th>REB</th>
+                        <th>AST</th>
+                        <th>STL</th>
+                        <th>BLK</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (g of history(); track g.gameId) {
+                        <tr>
+                          <td class="pd-td-r">{{ g.round || '—' }}</td>
+                          <td class="pd-td-vs">{{ g.opponent }}</td>
+                          <td class="pd-td-fpt">{{ g.fpt | number:'1.1-1' }}</td>
+                          <td>{{ g.minutes }}</td>
+                          <td>{{ g.pts }}</td>
+                          <td>{{ g.reb }}</td>
+                          <td>{{ g.ast }}</td>
+                          <td>{{ g.stl }}</td>
+                          <td>{{ g.blk }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          }
+
+        } @else {
+          <div class="pd-empty">Player not found</div>
+        }
+      }
+
+    </div>
+  </div>
+}

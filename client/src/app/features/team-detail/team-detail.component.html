@@ -1,0 +1,148 @@
+<app-navbar />
+
+<div class="team-detail-page">
+  <div class="team-detail-page__inner">
+
+    <!-- Back -->
+    <button class="back-btn" (click)="goBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      All Teams
+    </button>
+
+    @if (loading()) {
+      <div class="td-loading">
+        <div class="spinner"></div>
+        <p>Loading roster…</p>
+      </div>
+    } @else if (error()) {
+      <p class="td-error">{{ error() }}</p>
+    } @else {
+
+      <!-- Team Header -->
+      <div class="team-header">
+        <div class="team-header__logo-wrap">
+          <img class="team-header__logo" [src]="logoUrl()" [alt]="teamFull()" (error)="onImgError($event)"/>
+        </div>
+        <div>
+          <h1 class="team-header__name">{{ teamFull() }}</h1>
+          <span class="team-header__meta">{{ abbr() }} · {{ players().length }} players</span>
+        </div>
+      </div>
+
+      <!-- Roster Table -->
+      <div class="roster-table-wrap">
+      <div class="roster-table">
+        <div class="roster-table__head">
+          <span class="col-player-head">Player</span>
+          <span class="col-pos">POS</span>
+          <button class="col-fp col-sortable" [class.col-fp--active]="sortBy() === 'avgPts'" (click)="sort('avgPts')">
+            AVG FP <span class="sort-arrow">{{ sortBy() === 'avgPts' ? '↓' : '' }}</span>
+          </button>
+          <button class="col-stat col-sortable" [class.col-stat--active]="sortBy() === 'pts'" (click)="sort('pts')">
+            PTS <span class="sort-arrow">{{ sortBy() === 'pts' ? '↓' : '' }}</span>
+          </button>
+          <button class="col-stat col-sortable" [class.col-stat--active]="sortBy() === 'reb'" (click)="sort('reb')">
+            REB <span class="sort-arrow">{{ sortBy() === 'reb' ? '↓' : '' }}</span>
+          </button>
+          <button class="col-stat col-sortable" [class.col-stat--active]="sortBy() === 'ast'" (click)="sort('ast')">
+            AST <span class="sort-arrow">{{ sortBy() === 'ast' ? '↓' : '' }}</span>
+          </button>
+          <button class="col-stat col-stat--stl col-sortable" [class.col-stat--active]="sortBy() === 'stl'" (click)="sort('stl')">
+            STL <span class="sort-arrow">{{ sortBy() === 'stl' ? '↓' : '' }}</span>
+          </button>
+          <button class="col-stat col-stat--blk col-sortable" [class.col-stat--active]="sortBy() === 'blk'" (click)="sort('blk')">
+            BLK <span class="sort-arrow">{{ sortBy() === 'blk' ? '↓' : '' }}</span>
+          </button>
+          <span class="col-gp col-gp--hide">GP</span>
+        </div>
+
+        @for (player of sorted(); track player.id) {
+          <div class="roster-row" (click)="selectedPlayer.set(player)"  style="cursor:pointer">
+            <div class="roster-row__player">
+              <div class="roster-row__avatar"
+                   [style.background]="'linear-gradient(135deg, ' + getPositionColor(player.position) + '55, ' + getPositionColor(player.position) + '22)'">
+                <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError($event)"/>
+                @if (player.jersey) {
+                  <span class="roster-row__jersey-num">#{{ player.jersey }}</span>
+                }
+              </div>
+              <span class="roster-row__name">{{ player.name }}</span>
+            </div>
+            <span class="roster-row__pos" [style.color]="getPositionColor(player.position)">{{ player.position }}</span>
+            <span class="roster-row__fp" [class.roster-row__fp--active]="sortBy() === 'avgPts'">{{ player.avgPts }}</span>
+            <span class="roster-row__stat" [class.roster-row__stat--active]="sortBy() === 'pts'">{{ player.stats.pts }}</span>
+            <span class="roster-row__stat" [class.roster-row__stat--active]="sortBy() === 'reb'">{{ player.stats.reb }}</span>
+            <span class="roster-row__stat" [class.roster-row__stat--active]="sortBy() === 'ast'">{{ player.stats.ast }}</span>
+            <span class="roster-row__stat roster-row__stat--stl" [class.roster-row__stat--active]="sortBy() === 'stl'">{{ player.stats.stl }}</span>
+            <span class="roster-row__stat roster-row__stat--blk" [class.roster-row__stat--active]="sortBy() === 'blk'">{{ player.stats.blk }}</span>
+            <span class="roster-row__gp roster-row__gp--hide">{{ player.games }}</span>
+          </div>
+        }
+      </div>
+      </div><!-- /roster-table-wrap -->
+
+    }
+  </div>
+</div>
+
+@if (selectedPlayer(); as p) {
+  <div class="td-backdrop" (click)="selectedPlayer.set(null)">
+    <div class="td-modal" (click)="$event.stopPropagation()">
+
+      <button class="td-modal__close" (click)="selectedPlayer.set(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div class="td-modal__hero">
+        <app-jersey-icon
+          [teamAbbr]="p.team"
+          [number]="p.jersey"
+          class="td-modal__jersey">
+        </app-jersey-icon>
+        <div class="td-modal__info">
+          <h2 class="td-modal__name">{{ p.name }}</h2>
+          <div class="td-modal__tags">
+            <span class="td-modal__tag td-modal__tag--team">{{ p.team }}</span>
+            <span class="td-modal__tag td-modal__tag--pos" [style.color]="getPositionColor(p.position)">{{ p.position }}</span>
+          </div>
+        </div>
+        <div class="td-modal__fp-wrap">
+          <span class="td-modal__fp-num">{{ p.avgPts | number:'1.1-1' }}</span>
+          <span class="td-modal__fp-lbl">AVG FP</span>
+        </div>
+      </div>
+
+      <div class="td-modal__stats">
+        <div class="td-modal__stat">
+          <span class="td-modal__stat-val">{{ p.stats.pts }}</span>
+          <span class="td-modal__stat-key">PTS</span>
+        </div>
+        <div class="td-modal__stat">
+          <span class="td-modal__stat-val">{{ p.stats.reb }}</span>
+          <span class="td-modal__stat-key">REB</span>
+        </div>
+        <div class="td-modal__stat">
+          <span class="td-modal__stat-val">{{ p.stats.ast }}</span>
+          <span class="td-modal__stat-key">AST</span>
+        </div>
+        <div class="td-modal__stat">
+          <span class="td-modal__stat-val">{{ p.stats.stl }}</span>
+          <span class="td-modal__stat-key">STL</span>
+        </div>
+        <div class="td-modal__stat">
+          <span class="td-modal__stat-val">{{ p.stats.blk }}</span>
+          <span class="td-modal__stat-key">BLK</span>
+        </div>
+        <div class="td-modal__stat td-modal__stat--gp">
+          <span class="td-modal__stat-val">{{ p.games }}</span>
+          <span class="td-modal__stat-key">GP</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

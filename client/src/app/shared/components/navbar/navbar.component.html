@@ -1,0 +1,187 @@
+<nav class="navbar">
+  <div class="navbar__inner">
+
+    <!-- Logo -->
+    <a class="navbar__logo" routerLink="/dashboard">
+      <span class="logo__pick">Pick'em</span><span class="logo__roll"> Roll</span>
+    </a>
+
+    <!-- Desktop Nav Links -->
+    <ul class="navbar__links">
+      <li>
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a routerLink="/my-team" routerLinkActive="active">My Team</a>
+      </li>
+      <li>
+        <a routerLink="/teams-players" routerLinkActive="active">Teams &amp; Players</a>
+      </li>
+      <li>
+        <a routerLink="/schedule" routerLinkActive="active">Schedule</a>
+      </li>
+      <li>
+        <a routerLink="/leagues" routerLinkActive="active">Leagues</a>
+      </li>
+      <li>
+        <a routerLink="/rules" routerLinkActive="active">Rules</a>
+      </li>
+    </ul>
+
+    <!-- Right side -->
+    <div class="navbar__right">
+      @if (!hasTeam()) {
+        <a class="btn-create" routerLink="/create-team">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Create Team
+        </a>
+      }
+
+      <!-- User dropdown -->
+      <div class="nav__user" (click)="toggleUserDropdown()">
+        <div class="nav__avatar">{{ avatarLetter }}</div>
+        <span class="nav__username">{{ displayUsername }}</span>
+        <svg class="nav__chevron" [class.rotated]="userDropdown()"
+             width="12" height="12" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.5">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+
+        @if (userDropdown()) {
+          <div class="nav__dropdown">
+            <button class="dropdown__item" (click)="openProfile()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              Edit Profile
+            </button>
+            <div class="dropdown__divider"></div>
+            <button class="dropdown__item dropdown__item--danger" (click)="signOut()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+              </svg>
+              Sign Out
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button class="navbar__hamburger" (click)="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  @if (menuOpen()) {
+    <div class="navbar__mobile-backdrop" (click)="menuOpen.set(false)"></div>
+    <div class="navbar__mobile">
+      <a routerLink="/dashboard"     (click)="menuOpen.set(false)">Dashboard</a>
+      <a routerLink="/my-team"       (click)="menuOpen.set(false)">My Team</a>
+      <a routerLink="/teams-players" (click)="menuOpen.set(false)">Teams &amp; Players</a>
+      <a routerLink="/schedule"      (click)="menuOpen.set(false)">Schedule</a>
+      <a routerLink="/leagues"       (click)="menuOpen.set(false)">Leagues</a>
+      <a routerLink="/rules"         (click)="menuOpen.set(false)">Rules</a>
+      @if (!hasTeam()) {
+        <a routerLink="/create-team" (click)="menuOpen.set(false)">Create Team</a>
+      }
+      <div class="navbar__mobile__divider"></div>
+      <button (click)="openProfile(); menuOpen.set(false)">Account Settings</button>
+      <button (click)="signOut()">Sign Out</button>
+    </div>
+  }
+</nav>
+
+<!-- ── Account Modal ───────────────────────────────────────────── -->
+@if (showProfileModal()) {
+  <div class="profile-backdrop" (click)="closeProfile()">
+    <div class="profile-modal" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="profile-modal__head">
+        <h2 class="profile-modal__title">Account Settings</h2>
+        <button class="profile-modal__close" (click)="closeProfile()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Avatar + identity row -->
+      <div class="profile-modal__identity">
+        <div class="profile-modal__avatar">{{ avatarLetter }}</div>
+        <div>
+          <div class="profile-modal__display-name">{{ displayUsername }}</div>
+          <div class="profile-modal__display-email">{{ userEmail }}</div>
+        </div>
+      </div>
+
+      <div class="profile-modal__divider"></div>
+
+      <!-- ── Personal Info ── -->
+      <p class="profile-modal__section-label">Personal Info</p>
+
+      <div class="profile-modal__field">
+        <label class="profile-modal__label">Email</label>
+        <div class="profile-modal__readonly">{{ userEmail }}</div>
+      </div>
+
+      <div class="profile-modal__field">
+        <label class="profile-modal__label">Username</label>
+        @if (profileSuccess()) {
+          <div class="profile-modal__success-inline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Username updated!
+          </div>
+        } @else {
+          <div class="profile-modal__input-row">
+            <input
+              class="profile-modal__input"
+              [class.profile-modal__input--error]="profileError()"
+              type="text"
+              [(ngModel)]="profileUsername"
+              maxlength="20"
+              placeholder="e.g. KingOfRolls"
+              (keyup.enter)="saveProfile()"
+            />
+            <button class="profile-modal__btn-inline" (click)="saveProfile()" [disabled]="profileLoading()">
+              @if (profileLoading()) { <span class="profile-spinner"></span> } @else { Save }
+            </button>
+          </div>
+          @if (profileError()) {
+            <span class="profile-modal__error">{{ profileError() }}</span>
+          }
+          <span class="profile-modal__hint">3–20 chars · letters, numbers, underscores</span>
+        }
+      </div>
+
+      <div class="profile-modal__divider"></div>
+
+      <!-- ── Security ── -->
+      <p class="profile-modal__section-label">Security</p>
+
+      @if (changePasswordSent()) {
+        <div class="profile-modal__success-inline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          Reset link sent to {{ userEmail }}
+        </div>
+      } @else {
+        <button class="profile-modal__btn-secondary" (click)="changePassword()" [disabled]="changePasswordLoading()">
+          @if (changePasswordLoading()) { <span class="profile-spinner"></span> }
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          Change Password
+        </button>
+      }
+
+    </div>
+  </div>
+}

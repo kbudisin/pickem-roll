@@ -1,0 +1,194 @@
+// ─── Backdrop ────────────────────────────────────────────────
+.pd-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  animation: pdFadeIn 0.15s ease;
+}
+
+@keyframes pdFadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+// ─── Modal ──────────────────────────────────────────────────
+.pd-modal {
+  position: relative;
+  background: #1a1f2e;
+  border-radius: 16px;
+  width: 100%; max-width: 420px;
+  max-height: 85vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  animation: pdSlideUp 0.2s ease;
+}
+
+@keyframes pdSlideUp { from { transform: translateY(20px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+.pd-close {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%;
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  color: #8892a4; cursor: pointer; transition: 0.15s;
+  &:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+}
+
+// ─── Loading ────────────────────────────────────────────────
+.pd-loading {
+  display: flex; align-items: center; justify-content: center;
+  padding: 60px 0;
+}
+
+.pd-spinner {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid rgba(255, 165, 0, 0.2); border-top-color: #ffa500;
+  animation: pdSpin 0.6s linear infinite;
+}
+@keyframes pdSpin { to { transform: rotate(360deg) } }
+
+// ─── Header ─────────────────────────────────────────────────
+.pd-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px 20px 12px;
+}
+
+.pd-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #252b3d; overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgba(255, 165, 0, 0.3);
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.pd-initials { font-size: 20px; font-weight: 600; color: #ffa500; }
+
+.pd-info { flex: 1; min-width: 0; }
+.pd-name { font-size: 18px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-meta { font-size: 13px; color: #8892a4; margin-top: 2px; }
+
+// ─── Quick Stats ────────────────────────────────────────────
+.pd-quick {
+  display: flex; gap: 0; padding: 0 20px;
+  margin-bottom: 4px;
+}
+.pd-stat {
+  flex: 1; text-align: center; padding: 10px 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  &:last-child { border-right: none; }
+}
+.pd-stat__val { display: block; font-size: 16px; font-weight: 600; color: #f1f5f9; }
+.pd-stat__lbl { display: block; font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+// ─── Tabs ───────────────────────────────────────────────────
+.pd-tabs {
+  display: flex; padding: 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pd-tab {
+  flex: 1; padding: 10px; text-align: center;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: #6b7280; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: 0.15s;
+  &:hover { color: #a0aec0; }
+  &--active { color: #ffa500; border-bottom-color: #ffa500; }
+}
+
+// ─── Content ────────────────────────────────────────────────
+.pd-content {
+  flex: 1; overflow-y: auto; padding: 16px 20px 20px;
+}
+
+// ─── Section ────────────────────────────────────────────────
+.pd-section {
+  margin-bottom: 20px;
+}
+.pd-section__title {
+  font-size: 12px; font-weight: 600; color: #8892a4;
+  margin-bottom: 10px;
+}
+
+// ─── Next Games ─────────────────────────────────────────────
+.pd-next {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding-bottom: 4px;
+}
+.pd-next__game {
+  flex: 0 0 auto; min-width: 68px;
+  background: #252b3d; border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.pd-next__date { font-size: 14px; font-weight: 700; color: #fff; }
+.pd-next__time { font-size: 11px; color: #ffa500; }
+.pd-next__opp  { font-size: 11px; color: #8892a4; }
+
+// ─── Trend ──────────────────────────────────────────────────
+.pd-trend-stats {
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+.pd-trend-pill {
+  flex: 1; background: #252b3d; border-radius: 10px;
+  padding: 10px 14px; text-align: center;
+}
+.pd-trend-pill__lbl { display: block; font-size: 10px; color: #6b7280; margin-bottom: 4px; }
+.pd-trend-pill__val { display: block; font-size: 18px; font-weight: 600; color: #f1f5f9; }
+
+.pd-chart {
+  display: flex; align-items: flex-end; gap: 8px;
+  height: 100px; padding: 0 8px;
+}
+.pd-bar-col {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.pd-bar-val { font-size: 10px; color: #8892a4; }
+.pd-bar {
+  width: 100%; max-width: 36px; border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #ffa500 0%, #cc8400 100%);
+  min-height: 4px; transition: height 0.3s ease;
+}
+.pd-bar-lbl { font-size: 10px; color: #6b7280; }
+
+// ─── Season Stats Grid ──────────────────────────────────────
+.pd-season-grid {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.pd-sg {
+  flex: 1; min-width: 60px;
+  background: #252b3d; border-radius: 8px;
+  padding: 8px 10px; text-align: center;
+}
+.pd-sg__v { display: block; font-size: 16px; font-weight: 700; color: #fff; }
+.pd-sg__l { display: block; font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+// ─── Games Table ────────────────────────────────────────────
+.pd-table-wrap { overflow-x: auto; }
+
+.pd-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+
+  th {
+    text-align: center; padding: 8px 6px;
+    font-size: 11px; font-weight: 600; color: #6b7280;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  td {
+    text-align: center; padding: 8px 6px;
+    color: #c0c8d8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  tbody tr {
+    transition: background 0.1s;
+    &:hover { background: rgba(255, 255, 255, 0.03); }
+  }
+}
+
+.pd-td-r { font-weight: 600; color: #8892a4; }
+.pd-td-vs { font-weight: 600; color: #fff; text-align: left !important; white-space: nowrap; }
+.pd-td-fpt { font-weight: 600; color: #f1f5f9; }
+
+// ─── Empty ──────────────────────────────────────────────────
+.pd-empty {
+  text-align: center; padding: 40px 0; color: #6b7280; font-size: 14px;
+}

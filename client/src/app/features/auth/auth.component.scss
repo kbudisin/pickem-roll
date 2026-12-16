@@ -1,0 +1,473 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/typography' as *;
+@use 'sass:color';
+
+// ================================================================
+// AUTH PAGE — Split Screen
+// ================================================================
+
+.auth {
+  display:    grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: $color-bg-base;
+}
+
+// ════════════════════════════════════════════════════════════════
+// LEFT PANEL
+// ════════════════════════════════════════════════════════════════
+.auth__left {
+  position:   relative;
+  background: $color-bg-surface;
+  overflow:   hidden;
+  border-right: 1px solid $color-border;
+}
+
+// ─── Court Decoration ────────────────────────────────────────
+.deco__court {
+  position: absolute;
+  inset:    0;
+  opacity:  0.07;
+}
+
+.deco__circle {
+  position:      absolute;
+  border:        2px solid #fff;
+  border-radius: $radius-full;
+  top:           50%;
+  left:          50%;
+  transform:     translate(-50%, -50%);
+
+  &--outer {
+    width:  520px;
+    height: 520px;
+  }
+
+  &--inner {
+    width:  260px;
+    height: 260px;
+  }
+}
+
+.deco__line {
+  position:   absolute;
+  background: #fff;
+
+  &--h {
+    top:    50%;
+    left:   0;
+    right:  0;
+    height: 2px;
+    transform: translateY(-50%);
+  }
+}
+
+.deco__arc {
+  position:      absolute;
+  width:         380px;
+  height:        380px;
+  border:        2px solid #fff;
+  border-radius: $radius-full;
+  left:          50%;
+  transform:     translateX(-50%);
+
+  &--top {
+    top:        -190px;
+    clip-path:  inset(50% 0 0 0);
+  }
+
+  &--bottom {
+    bottom:     -190px;
+    clip-path:  inset(0 0 50% 0);
+  }
+}
+
+// ─── Gradient overlay ────────────────────────────────────────
+.auth__left-overlay {
+  position:   absolute;
+  inset:      0;
+  background:
+    radial-gradient(
+      ellipse 70% 50% at 50% 60%,
+      rgba($color-accent-orange, 0.12) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba($color-bg-surface, 0.3),
+      rgba($color-bg-base, 0.6)
+    );
+  pointer-events: none;
+}
+
+// ─── Left Content ─────────────────────────────────────────────
+.auth__left-content {
+  position:       relative;
+  z-index:        2;
+  height:         100%;
+  display:        flex;
+  flex-direction: column;
+  padding:        $space-8 $space-10;
+}
+
+.left__back {
+  display:     flex;
+  align-items: center;
+  gap:         $space-2;
+  color:       $color-text-muted;
+  font-size:   $font-size-sm;
+  font-weight: $font-weight-medium;
+  transition:  $transition-fast;
+  width:       fit-content;
+
+  &:hover { color: $color-text-primary; }
+}
+
+.left__logo {
+  @include heading($font-size-3xl, 800);
+  margin-top:    $space-10;
+}
+
+.logo__pick { color: $color-text-primary; }
+.logo__roll { color: $color-accent-orange; }
+
+.left__tagline {
+  margin-top: auto;
+  margin-bottom: $space-10;
+
+  h2 {
+    @include heading($font-size-3xl, 700);
+    line-height: 1.15;
+    color:       $color-text-muted;
+
+    span {
+      color: $color-text-primary;
+    }
+  }
+}
+
+// ─── Stat Pills ───────────────────────────────────────────────
+.left__pills {
+  display: flex;
+  gap:     $space-3;
+}
+
+.pill {
+  display:        flex;
+  flex-direction: column;
+  background:     rgba(255, 255, 255, 0.05);
+  border:         1px solid $color-border;
+  border-radius:  $radius-lg;
+  padding:        $space-3 $space-5;
+  min-width:      110px;
+}
+
+.pill__num {
+  @include heading($font-size-xl, $font-weight-semi);
+  color: $color-text-primary;
+}
+
+.pill__label {
+  font-size: $font-size-xs;
+  color:     $color-text-muted;
+  margin-top: 2px;
+}
+
+// ════════════════════════════════════════════════════════════════
+// RIGHT PANEL
+// ════════════════════════════════════════════════════════════════
+.auth__right {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         $space-8;
+}
+
+.auth__card {
+  width:     100%;
+  max-width: 420px;
+}
+
+// ─── Tab Switcher ─────────────────────────────────────────────
+.tabs {
+  position:      relative;
+  display:       grid;
+  grid-template-columns: 1fr 1fr;
+  background:    $color-bg-surface;
+  border:        1px solid $color-border;
+  border-radius: $radius-lg;
+  padding:       $space-1;
+  margin-bottom: $space-8;
+  overflow:      hidden;
+}
+
+.tab {
+  position:    relative;
+  z-index:     1;
+  padding:     $space-3 $space-4;
+  font-family: $font-heading;
+  font-size:   $font-size-lg;
+  font-weight: $font-weight-semi;
+  color:       $color-text-muted;
+  border-radius: $radius-md;
+  transition:  $transition-fast;
+
+  &--active {
+    color: $color-text-primary;
+  }
+}
+
+.tab__indicator {
+  position:      absolute;
+  top:           $space-1;
+  left:          $space-1;
+  width:         calc(50% - #{$space-1});
+  bottom:        $space-1;
+  background:    $color-bg-elevated;
+  border:        1px solid $color-border-light;
+  border-radius: $radius-md;
+  transition:    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ─── Form ─────────────────────────────────────────────────────
+.form {
+  display:        flex;
+  flex-direction: column;
+  gap:            $space-5;
+  margin-bottom:  $space-6;
+}
+
+.form-group {
+  display:        flex;
+  flex-direction: column;
+  gap:            $space-2;
+}
+
+.form-label {
+  font-size:   $font-size-sm;
+  font-weight: $font-weight-medium;
+  color:       $color-text-muted;
+}
+
+.label-row {
+  display:         flex;
+  justify-content: space-between;
+  align-items:     center;
+}
+
+.forgot-link {
+  font-size:  $font-size-sm;
+  color:      $color-text-muted;
+  transition: $transition-fast;
+
+  &:hover { color: $color-accent-orange; }
+}
+
+.form-input {
+  background:    $color-bg-input;
+  border:        1px solid $color-border;
+  border-radius: $radius-md;
+  color:         $color-text-primary;
+  font-family:   $font-body;
+  font-size:     $font-size-md;
+  padding:       $space-3 $space-4;
+  width:         100%;
+  outline:       none;
+  transition:    $transition-fast;
+
+  &::placeholder { color: $color-text-subtle; }
+
+  &:focus {
+    border-color: $color-accent-orange;
+    box-shadow:   0 0 0 3px rgba($color-accent-orange, 0.12);
+  }
+
+  &--error {
+    border-color: $color-danger;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($color-danger, 0.12);
+    }
+  }
+}
+
+.form-error {
+  font-size: $font-size-xs;
+  color:     $color-danger;
+  margin-top: 2px;
+}
+
+// Password field with toggle button
+.input-wrap {
+  position: relative;
+
+  .form-input { padding-right: 48px; }
+}
+
+.pass-toggle {
+  position:    absolute;
+  right:       $space-3;
+  top:         50%;
+  transform:   translateY(-50%);
+  color:       $color-text-muted;
+  padding:     $space-1;
+  transition:  $transition-fast;
+  display:     flex;
+  align-items: center;
+
+  &:hover { color: $color-text-primary; }
+}
+
+// ─── Submit Button ────────────────────────────────────────────
+.btn--submit {
+  width:         100%;
+  padding:       $space-4;
+  font-size:     $font-size-lg;
+  border-radius: $radius-md;
+  gap:           $space-2;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor:  not-allowed;
+    transform: none !important;
+  }
+}
+
+.btn-spinner {
+  width:        16px;
+  height:       16px;
+  border:       2px solid rgba(0,0,0,0.3);
+  border-top-color: #000;
+  border-radius: $radius-full;
+  animation:    spin 0.7s linear infinite;
+  display:      inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ─── Divider ──────────────────────────────────────────────────
+.divider {
+  display:     flex;
+  align-items: center;
+  gap:         $space-3;
+  color:       $color-text-muted;
+  font-size:   $font-size-sm;
+  margin-bottom: $space-5;
+
+  &::before, &::after {
+    content:    '';
+    flex:       1;
+    height:     1px;
+    background: $color-border;
+  }
+}
+
+// ─── Google Button ────────────────────────────────────────────
+.btn-google {
+  width:           100%;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             $space-3;
+  padding:         $space-3 $space-4;
+  background:      rgba(255, 255, 255, 0.05);
+  border:          1px solid $color-border;
+  border-radius:   $radius-md;
+  color:           $color-text-primary;
+  font-family:     $font-body;
+  font-size:       $font-size-md;
+  font-weight:     $font-weight-medium;
+  transition:      $transition-fast;
+  margin-bottom:   $space-6;
+
+  &:hover {
+    background:   rgba(255, 255, 255, 0.09);
+    border-color: $color-border-light;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor:  not-allowed;
+  }
+}
+
+// ─── Switch hint ──────────────────────────────────────────────
+.switch-hint {
+  text-align: center;
+  font-size:  $font-size-sm;
+  color:      $color-text-muted;
+}
+
+.switch-link {
+  color:      $color-accent-orange;
+  font-weight:$font-weight-medium;
+  margin-left:$space-1;
+  transition: $transition-fast;
+
+  &:hover { color: color.adjust($color-accent-orange, $lightness: 10%); }
+}
+
+// ─── Alerts ───────────────────────────────────────────────────
+.alert {
+  padding:       $space-3 $space-4;
+  border-radius: $radius-md;
+  font-size:     $font-size-sm;
+  margin-bottom: $space-4;
+
+  &--success {
+    background:  rgba($color-success, 0.12);
+    border:      1px solid rgba($color-success, 0.3);
+    color:       $color-success;
+  }
+
+  &--error {
+    background:  rgba($color-danger, 0.12);
+    border:      1px solid rgba($color-danger, 0.3);
+    color:       $color-danger;
+  }
+}
+
+// ─── Forgot mode card ─────────────────────────────────────────
+.form-section {
+  display:        flex;
+  flex-direction: column;
+}
+
+.back-link {
+  display:     flex;
+  align-items: center;
+  gap:         $space-2;
+  color:       $color-text-muted;
+  font-size:   $font-size-sm;
+  margin-bottom: $space-6;
+  width:       fit-content;
+  transition:  $transition-fast;
+
+  &:hover { color: $color-text-primary; }
+}
+
+.card__title {
+  @include heading($font-size-2xl, $font-weight-semi);
+  margin-bottom: $space-2;
+}
+
+.card__subtitle {
+  color:         $color-text-muted;
+  font-size:     $font-size-md;
+  margin-bottom: $space-8;
+  line-height:   $line-height-loose;
+}
+
+// ─── Register hint ────────────────────────────────────────────
+.register-hint {
+  font-size:   $font-size-xs;
+  color:       $color-text-muted;
+  background:  rgba($color-accent-orange, 0.07);
+  border:      1px solid rgba($color-accent-orange, 0.15);
+  border-radius: $radius-sm;
+  padding:     $space-3 $space-4;
+  margin:      0 0 $space-2;
+  line-height: $line-height-normal;
+}

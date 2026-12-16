@@ -1,0 +1,297 @@
+<div class="auth">
+
+  <!-- ═══════════════════════════════════
+       LEFT PANEL — Decorative
+  ════════════════════════════════════ -->
+  <div class="auth__left">
+
+    <!-- Court lines decoration -->
+    <div class="deco__court">
+      <div class="deco__circle deco__circle--outer"></div>
+      <div class="deco__circle deco__circle--inner"></div>
+      <div class="deco__line deco__line--h"></div>
+      <div class="deco__arc deco__arc--top"></div>
+      <div class="deco__arc deco__arc--bottom"></div>
+    </div>
+
+    <!-- Gradient overlay -->
+    <div class="auth__left-overlay"></div>
+
+    <!-- Content -->
+    <div class="auth__left-content">
+      <!-- Back to home -->
+      <a class="left__back" routerLink="/">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M5 12l7-7M5 12l7 7"/>
+        </svg>
+        Back to home
+      </a>
+
+      <!-- Logo -->
+      <div class="left__logo">
+        <span class="logo__pick">Pick'em</span><span class="logo__roll"> Roll</span>
+      </div>
+
+      <!-- Tagline -->
+      <div class="left__tagline">
+        <h2>Your roster.<br>Your season.<br><span>Your glory.</span></h2>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       RIGHT PANEL — Form
+  ════════════════════════════════════ -->
+  <div class="auth__right">
+    <div class="auth__card">
+
+      <!-- ── Forgot Password Mode ──────── -->
+      @if (forgotMode()) {
+        <div class="form-section">
+          <button class="back-link" (click)="forgotMode.set(false)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5">
+              <path d="M19 12H5M5 12l7-7M5 12l7 7"/>
+            </svg>
+            Back to login
+          </button>
+
+          <h2 class="card__title">Reset password</h2>
+          <p class="card__subtitle">Enter your email and we'll send you a reset link.</p>
+
+          @if (successMsg()) {
+            <div class="alert alert--success">{{ successMsg() }}</div>
+          }
+          @if (errorMsg()) {
+            <div class="alert alert--error">{{ errorMsg() }}</div>
+          }
+
+          <form [formGroup]="forgotForm" (ngSubmit)="onForgot()" class="form">
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <input class="form-input"
+                     [class.form-input--error]="isInvalid(forgotForm, 'email')"
+                     formControlName="email"
+                     type="email"
+                     placeholder="you@example.com" />
+              @if (isInvalid(forgotForm, 'email')) {
+                <span class="form-error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--submit"
+                    [disabled]="loading()">
+              @if (loading()) { <span class="btn-spinner"></span> }
+              Send Reset Link
+            </button>
+          </form>
+        </div>
+
+      } @else {
+
+        <!-- ── Tab Switcher ──────────────── -->
+        <div class="tabs">
+          <button class="tab" [class.tab--active]="activeTab() === 'login'"
+                  (click)="setTab('login')">
+            Sign In
+          </button>
+          <button class="tab" [class.tab--active]="activeTab() === 'register'"
+                  (click)="setTab('register')">
+            Create Account
+          </button>
+          <div class="tab__indicator"
+               [style.transform]="activeTab() === 'register' ? 'translateX(100%)' : 'translateX(0)'">
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        @if (successMsg()) {
+          <div class="alert alert--success">{{ successMsg() }}</div>
+        }
+        @if (errorMsg()) {
+          <div class="alert alert--error">{{ errorMsg() }}</div>
+        }
+
+        <!-- ── LOGIN FORM ─────────────────── -->
+        @if (activeTab() === 'login') {
+          <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="form">
+
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <input class="form-input"
+                     [class.form-input--error]="isInvalid(loginForm, 'email')"
+                     formControlName="email"
+                     type="email"
+                     placeholder="you@example.com"
+                     autocomplete="email" />
+              @if (isInvalid(loginForm, 'email')) {
+                <span class="form-error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label class="form-label">Password</label>
+                <button type="button" class="forgot-link"
+                        (click)="forgotMode.set(true)">
+                  Forgot password?
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input class="form-input"
+                       [class.form-input--error]="isInvalid(loginForm, 'password')"
+                       formControlName="password"
+                       [type]="showPass() ? 'text' : 'password'"
+                       placeholder="••••••••"
+                       autocomplete="current-password" />
+                <button type="button" class="pass-toggle" (click)="togglePass()">
+                  @if (showPass()) {
+                    <!-- Eye off -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45
+                               18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11
+                               8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0
+                               11-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  } @else {
+                    <!-- Eye -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (isInvalid(loginForm, 'password')) {
+                <span class="form-error">Password is required.</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--submit"
+                    [disabled]="loading()">
+              @if (loading()) { <span class="btn-spinner"></span> }
+              Sign In
+            </button>
+
+          </form>
+        }
+
+        <!-- ── REGISTER FORM ──────────────── -->
+        @if (activeTab() === 'register') {
+          <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="form">
+
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <input class="form-input"
+                     [class.form-input--error]="isInvalid(registerForm, 'email')"
+                     formControlName="email"
+                     type="email"
+                     placeholder="you@example.com"
+                     autocomplete="email" />
+              @if (isInvalid(registerForm, 'email')) {
+                <span class="form-error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-wrap">
+                <input class="form-input"
+                       [class.form-input--error]="isInvalid(registerForm, 'password')"
+                       formControlName="password"
+                       [type]="showPass() ? 'text' : 'password'"
+                       placeholder="Min. 6 characters"
+                       autocomplete="new-password" />
+                <button type="button" class="pass-toggle" (click)="togglePass()">
+                  @if (showPass()) {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45
+                               18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11
+                               8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0
+                               11-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  } @else {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (isInvalid(registerForm, 'password')) {
+                <span class="form-error">Password must be at least 6 characters.</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Confirm password</label>
+              <input class="form-input"
+                     [class.form-input--error]="passwordMismatch()"
+                     formControlName="confirmPassword"
+                     [type]="showPass() ? 'text' : 'password'"
+                     placeholder="Repeat your password"
+                     autocomplete="new-password" />
+              @if (passwordMismatch()) {
+                <span class="form-error">Passwords do not match.</span>
+              }
+            </div>
+
+            <p class="register-hint">
+              🏀 After signing in you'll choose your username.
+            </p>
+
+            <button type="submit" class="btn btn--primary btn--submit"
+                    [disabled]="loading()">
+              @if (loading()) { <span class="btn-spinner"></span> }
+              Create Account
+            </button>
+
+          </form>
+        }
+
+        <!-- ── Divider + Google — samo na Sign In ── -->
+        @if (activeTab() === 'login') {
+          <div class="divider divider--text">or continue with</div>
+
+          <button class="btn-google" (click)="onGoogle()" [disabled]="loading()">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92
+                c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74
+                3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77
+                c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84
+                C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43
+                .35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15
+                C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84
+                c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Continue with Google
+          </button>
+        }
+
+        <!-- ── Switch tab hint ────────────── -->
+        <p class="switch-hint">
+          @if (activeTab() === 'login') {
+            Don't have an account?
+            <button class="switch-link" (click)="setTab('register')">Create one</button>
+          } @else {
+            Already have an account?
+            <button class="switch-link" (click)="setTab('login')">Sign in</button>
+          }
+        </p>
+
+      }
+    </div>
+  </div>
+
+</div>

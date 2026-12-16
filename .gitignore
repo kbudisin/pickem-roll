@@ -1,0 +1,31 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+client/src/environments/environment.ts
+client/src/environments/environment.prod.ts
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.angular/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Generated docs
+*.docx
+
+# OS cache
+desktop.ini

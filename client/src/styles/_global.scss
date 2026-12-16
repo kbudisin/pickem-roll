@@ -1,0 +1,242 @@
+@use 'variables' as *;
+@use 'typography' as *;
+@use 'sass:color';
+
+// ─── Reset & Base ────────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: $color-bg-base;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: $font-body;
+}
+
+// ─── Layout Helpers ──────────────────────────────────────────
+.container {
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: 0 $space-8;
+}
+
+.page-content {
+  padding-top: $navbar-height + $space-8;
+  min-height: 100vh;
+}
+
+// ─── Card ────────────────────────────────────────────────────
+.card {
+  background:    $color-bg-surface;
+  border-radius: $radius-lg;
+  border:        1px solid $color-border;
+  padding:       $space-6;
+  box-shadow:    $shadow-md;
+
+  &--elevated {
+    background: $color-bg-elevated;
+  }
+
+  &__header {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    margin-bottom:   $space-4;
+    padding-bottom:  $space-4;
+    border-bottom:   1px solid $color-border;
+  }
+
+  &__title {
+    @include heading($font-size-lg, $font-weight-bold);
+    color: $color-text-primary;
+  }
+}
+
+// ─── Buttons ─────────────────────────────────────────────────
+.btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             $space-2;
+  padding:         $space-3 $space-6;
+  border-radius:   $radius-md;
+  font-family:     $font-heading;
+  font-size:       $font-size-lg;
+  font-weight:     $font-weight-semi;
+  transition:      $transition-fast;
+  white-space:     nowrap;
+
+  &--primary {
+    background: $color-accent-orange;
+    color:      #000;
+    &:hover {
+      background:  color.adjust($color-accent-orange, $lightness: -8%);
+      transform:   translateY(-1px);
+    }
+  }
+
+  &--outline {
+    background:  transparent;
+    color:       $color-text-primary;
+    border:      1px solid $color-border-light;
+    &:hover {
+      background: rgba(255,255,255,0.08);
+      transform:  translateY(-1px);
+    }
+  }
+
+  &--teal {
+    background: $color-accent-teal;
+    color:      #000;
+    &:hover {
+      background: color.adjust($color-accent-teal, $lightness: -8%);
+    }
+  }
+
+  &--ghost {
+    background: rgba(255,255,255,0.06);
+    color:      $color-text-primary;
+    &:hover {
+      background: rgba(255,255,255,0.12);
+    }
+  }
+
+  &--sm {
+    padding:   $space-2 $space-4;
+    font-size: $font-size-sm;
+  }
+
+  &--lg {
+    padding:   $space-4 $space-10;
+    font-size: $font-size-xl;
+  }
+
+  &--icon {
+    width:         40px;
+    height:        40px;
+    padding:       0;
+    border-radius: $radius-full;
+  }
+}
+
+// ─── Badges ──────────────────────────────────────────────────
+.badge {
+  display:       inline-flex;
+  align-items:   center;
+  padding:       2px $space-2;
+  border-radius: $radius-sm;
+  font-size:     $font-size-xs;
+  font-weight:   $font-weight-semi;
+
+  &--orange  { background: rgba($color-accent-orange, 0.2); color: $color-accent-orange; }
+  &--teal    { background: rgba($color-accent-teal, 0.2);   color: $color-accent-teal; }
+  &--success { background: rgba($color-success, 0.2);       color: $color-success; }
+  &--danger  { background: rgba($color-danger, 0.2);        color: $color-danger; }
+  &--muted   { background: rgba(255,255,255,0.08);          color: $color-text-muted; }
+}
+
+// ─── Form Fields ─────────────────────────────────────────────
+.form-group {
+  display:       flex;
+  flex-direction:column;
+  gap:           $space-2;
+}
+
+.form-label {
+  font-size:   $font-size-sm;
+  color:       $color-text-muted;
+  font-weight: $font-weight-medium;
+}
+
+.form-input {
+  background:    $color-bg-input;
+  border:        1px solid $color-border;
+  border-radius: $radius-md;
+  color:         $color-text-primary;
+  font-family:   $font-body;
+  font-size:     $font-size-md;
+  padding:       $space-3 $space-4;
+  transition:    $transition-fast;
+  width:         100%;
+  outline:       none;
+
+  &::placeholder { color: $color-text-subtle; }
+
+  &:focus {
+    border-color: $color-accent-orange;
+    box-shadow:   0 0 0 3px rgba($color-accent-orange, 0.15);
+  }
+}
+
+// ─── Divider ─────────────────────────────────────────────────
+.divider {
+  width:      100%;
+  height:     1px;
+  background: $color-border;
+  margin:     $space-6 0;
+
+  &--text {
+    display:     flex;
+    align-items: center;
+    gap:         $space-3;
+    color:       $color-text-muted;
+    font-size:   $font-size-sm;
+
+    &::before, &::after {
+      content: '';
+      flex:    1;
+      height:  1px;
+      background: $color-border;
+    }
+  }
+}
+
+// ─── Scrollbar ───────────────────────────────────────────────
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: $color-bg-base; }
+::-webkit-scrollbar-thumb  { background: $color-border-light; border-radius: $radius-full; }
+::-webkit-scrollbar-thumb:hover { background: $color-text-muted; }
+
+// ─── Loading Spinner ─────────────────────────────────────────
+.spinner {
+  width:  32px;
+  height: 32px;
+  border: 3px solid $color-border;
+  border-top-color: $color-accent-orange;
+  border-radius: $radius-full;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ─── Utility ─────────────────────────────────────────────────
+.flex          { display: flex; }
+.flex-col      { display: flex; flex-direction: column; }
+.items-center  { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: $space-2; }
+.gap-4 { gap: $space-4; }
+.gap-6 { gap: $space-6; }
+.w-full { width: 100%; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

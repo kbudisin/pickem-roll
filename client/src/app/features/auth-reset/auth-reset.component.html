@@ -1,0 +1,80 @@
+<div class="reset-page">
+  <div class="reset-card">
+
+    <div class="reset-card__logo">
+      <span class="logo__pick">Pick'em</span><span class="logo__roll"> Roll</span>
+    </div>
+
+    @if (invalidLink()) {
+      <div class="reset-card__state reset-card__state--error">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+        </svg>
+        <h2>Invalid or expired link</h2>
+        <p>This password reset link has expired or already been used.</p>
+        <button class="reset-card__btn" (click)="router.navigate(['/auth'])">Back to Sign In</button>
+      </div>
+
+    } @else if (success()) {
+      <div class="reset-card__state reset-card__state--success">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>
+        </svg>
+        <h2>Password updated!</h2>
+        <p>Redirecting you to the dashboard…</p>
+      </div>
+
+    } @else {
+      <h2 class="reset-card__title">Set new password</h2>
+      <p class="reset-card__subtitle">Enter a new password for your account.</p>
+
+      <div class="reset-card__field">
+        <label class="reset-card__label">New Password</label>
+        <div class="reset-card__input-wrap">
+          <input
+            class="reset-card__input"
+            [type]="showPass() ? 'text' : 'password'"
+            [(ngModel)]="password"
+            placeholder="At least 6 characters"
+            (keyup.enter)="submit()"
+          />
+          <button class="reset-card__eye" type="button" (click)="showPass.set(!showPass())">
+            @if (showPass()) {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
+        </div>
+      </div>
+
+      <div class="reset-card__field">
+        <label class="reset-card__label">Confirm Password</label>
+        <input
+          class="reset-card__input"
+          [type]="showPass() ? 'text' : 'password'"
+          [(ngModel)]="confirmPassword"
+          placeholder="Repeat password"
+          (keyup.enter)="submit()"
+        />
+      </div>
+
+      @if (error()) {
+        <p class="reset-card__error">{{ error() }}</p>
+      }
+
+      <button class="reset-card__btn" (click)="submit()" [disabled]="loading()">
+        @if (loading()) { <span class="reset-spinner"></span> }
+        Save New Password
+      </button>
+    }
+
+  </div>
+</div>

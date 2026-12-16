@@ -1,0 +1,122 @@
+.rules-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+
+  &__title {
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rules-card {
+  background: #152234;
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid rgba(255 255 255 / .06);
+
+  &__title {
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 600;
+    margin-bottom: .75rem;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: rgba(255 255 255 / .8);
+    font-size: .85rem;
+    line-height: 1.7;
+  }
+}
+
+.rules-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.rules-slot {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(255 255 255 / .04);
+  border-radius: 8px;
+  padding: .4rem .75rem;
+  font-size: .85rem;
+
+  &__label { color: rgba(255 255 255 / .7); }
+
+  &__val {
+    font-weight: 700;
+    color: #fff;
+
+    &--cap  { color: #F7941D; }
+    &--6th  { color: #FACC15; }
+    &--bench { color: rgba(255 255 255 / .45); }
+  }
+}
+
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+
+  th {
+    text-align: left;
+    color: rgba(255 255 255 / .45);
+    font-weight: 600;
+    padding: .35rem 0;
+    border-bottom: 1px solid rgba(255 255 255 / .08);
+    font-size: .75rem;
+  }
+
+  td {
+    padding: .35rem 0;
+    color: rgba(255 255 255 / .8);
+    border-bottom: 1px solid rgba(255 255 255 / .04);
+  }
+
+  &__val {
+    text-align: right;
+    font-weight: 700;
+    color: #34D399;
+
+    &--neg { color: #F87171; }
+  }
+}
+
+.rules-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.rules-tier {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .35rem .6rem;
+  background: rgba(255 255 255 / .04);
+  border-radius: 6px;
+  font-size: .85rem;
+  color: rgba(255 255 255 / .8);
+
+  &__bonus {
+    font-weight: 700;
+    color: #34D399;
+  }
+}

@@ -1,0 +1,1336 @@
+@use '../../../styles/variables' as *;
+@use 'sass:color';
+
+// ─── Page ────────────────────────────────────────────────────────
+.lg-page {
+  height: calc(100vh - #{$navbar-height});
+  background: $color-bg-base;
+  padding: $space-4 $space-5 $space-4 $space-8;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+// ─── Layout (flex, 3 cols) ────────────────────────────────────────
+.lg-layout {
+  display: flex;
+  gap: $space-3;
+  height: 100%;
+  justify-content: center;
+}
+
+// ─── Left Sidebar ────────────────────────────────────────────────
+.lg-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  overflow-y: auto;
+}
+
+// Panel 1: Akcije
+.lg-actions-panel {
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+
+.lg-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: $space-2;
+  width: 100%;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background: $color-bg-elevated;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  font-family: $font-body;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  svg { flex-shrink: 0; }
+
+  &:hover { border-color: $color-border-light; color: $color-text-primary; background: $color-bg-elevated; }
+
+  &--primary {
+    background: $color-accent-orange;
+    border-color: transparent;
+    color: #fff;
+    &:hover { background: color.adjust($color-accent-orange, $lightness: -6%); }
+  }
+}
+
+// Global League panel
+.lg-global-panel {
+  background: $color-bg-surface;
+  border: 1px solid rgba($color-accent-orange, 0.2);
+  border-radius: $radius-lg;
+  padding: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.lg-list-avatar--global {
+  background: linear-gradient(135deg, #1a4a8a, #0d2d5c);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge--info {
+  background: rgba(#3B82F6, 0.15);
+  color: #60A5FA;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-weight: $font-weight-semi;
+}
+
+// Panel 2: My Leagues
+.lg-my-panel {
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.lg-panel-label {
+  font-size: 10px;
+  font-weight: $font-weight-bold;
+  color: $color-text-subtle;
+  margin: 0 0 $space-1;
+}
+
+.lg-sidebar-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-6;
+}
+
+.lg-sidebar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-6 $space-2;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.lg-list-item {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-2;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  &:hover { background: rgba(255,255,255,0.04); }
+
+  &--active {
+    background: rgba($color-accent-orange, 0.08);
+    border: 1px solid rgba($color-accent-orange, 0.2);
+  }
+}
+
+.lg-list-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-sm;
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-accent-orange;
+  flex-shrink: 0;
+}
+
+.lg-list-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lg-list-name {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semi;
+  color: $color-text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lg-list-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: $color-text-muted;
+}
+
+.lg-list-rank {
+  font-family: $font-heading;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  flex-shrink: 0;
+}
+
+// ─── Main (Standings) ─────────────────────────────────────────────
+.lg-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 900px;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lg-main-loading,
+.lg-main-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  color: $color-text-muted;
+}
+
+.lg-main-empty__icon { font-size: 48px; }
+.lg-main-empty__text { font-size: $font-size-md; color: $color-text-muted; }
+
+// Main Head
+.lg-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-2 $space-4;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+  gap: $space-3;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    min-width: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    flex-shrink: 0;
+  }
+}
+
+.lg-main-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-md;
+  background: linear-gradient(135deg, $color-bg-elevated, $color-border-light);
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-accent-orange;
+  flex-shrink: 0;
+}
+
+.lg-main-title {
+  font-family: $font-heading;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.lg-main-meta {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+// Gear
+.lg-gear-wrap { position: relative; }
+
+.lg-gear-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-sm;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-muted;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover, &--active {
+    background: rgba($color-accent-orange, 0.12);
+    border-color: rgba($color-accent-orange, 0.3);
+    color: $color-accent-orange;
+  }
+}
+
+.lg-settings-drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: $color-bg-elevated;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-md;
+  padding: $space-4 $space-5;
+  min-width: 220px;
+  z-index: 20;
+  box-shadow: $shadow-md;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.lg-settings-label {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-text-muted;
+  margin: 0;
+}
+
+.lg-settings-code-row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.lg-settings-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+// Standings Table
+.lg-standings {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.stnds-table {
+  flex: 1;
+  overflow: hidden;
+}
+
+%stnds-cols {
+  display: grid;
+  grid-template-columns: 48px 1fr 140px 100px 100px;
+  gap: $space-3;
+  align-items: center;
+  padding: $space-3 $space-5;
+}
+
+.stnds-head {
+  @extend %stnds-cols;
+  background: $color-bg-elevated;
+  border-bottom: 1px solid $color-border;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.stnds-row {
+  @extend %stnds-cols;
+  border-bottom: 1px solid $color-border;
+  transition: $transition-fast;
+
+  &:last-child { border-bottom: none; }
+  &:hover      { background: rgba(255,255,255,0.02); }
+  &--own {
+    background: rgba($color-accent-orange, 0.05);
+    &:hover { background: rgba($color-accent-orange, 0.08); }
+  }
+}
+
+.lg-standings-empty {
+  padding: $space-10;
+  text-align: center;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.col-rank { display: flex; align-items: center; justify-content: center; }
+
+.rank-badge {
+  width: 28px; height: 28px;
+  border-radius: $radius-full;
+  background: $color-bg-elevated;
+  display: flex; align-items: center; justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-sm; font-weight: $font-weight-bold;
+  color: $color-text-muted;
+
+  &.rank--gold   { background: rgba(#FFD700, 0.2); color: #FFD700; }
+  &.rank--silver { background: rgba(#C0C0C0, 0.2); color: #C0C0C0; }
+  &.rank--bronze { background: rgba(#CD7F32, 0.2); color: #CD7F32; }
+}
+
+.col-team {
+  display: flex; align-items: center; gap: $space-3; min-width: 0;
+
+  &--btn {
+    background: none; border: none; padding: 0;
+    cursor: pointer; text-align: left; width: 100%;
+    &:hover .team-name { color: $color-accent-orange; }
+  }
+}
+
+.team-avatar {
+  width: 36px; height: 36px;
+  border-radius: $radius-md;
+  background: linear-gradient(135deg, $color-bg-elevated, $color-border-light);
+  border: 1px solid $color-border;
+  display: flex; align-items: center; justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-md; font-weight: $font-weight-bold;
+  color: $color-text-muted;
+  flex-shrink: 0;
+
+  &--empty { color: $color-text-subtle; }
+}
+
+.team-info { min-width: 0; }
+
+.team-name {
+  display: flex; align-items: center; gap: $space-2;
+  font-size: $font-size-sm; font-weight: $font-weight-semi;
+  color: $color-text-primary;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color 0.12s;
+
+  &--muted { color: $color-text-subtle; font-weight: $font-weight-regular; }
+}
+
+.col-manager {
+  &--link { cursor: pointer; &:hover .manager-name { color: $color-text-primary; } }
+}
+
+.manager-name {
+  font-size: $font-size-sm; color: $color-text-muted;
+  display: flex; align-items: center; gap: $space-1;
+}
+
+.col-round, .col-total { text-align: center; }
+
+.round-pts {
+  font-size: $font-size-sm; color: $color-success; font-weight: $font-weight-medium;
+}
+
+.total-pts {
+  font-family: $font-heading; font-size: $font-size-md;
+  font-weight: $font-weight-bold; color: $color-text-primary;
+}
+
+// ─── Chat Panel ───────────────────────────────────────────────────
+.lg-chat-panel {
+  width: 280px;
+  flex-shrink: 0;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lg-chat-head {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-4 $space-4;
+  border-bottom: 1px solid $color-border;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.lg-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: $space-3 $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-height: 0;
+}
+
+.lg-chat-loading,
+.lg-chat-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-6;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  text-align: center;
+}
+
+.lg-chat-input-row {
+  display: flex;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border-top: 1px solid $color-border;
+  flex-shrink: 0;
+}
+
+.lg-chat-input {
+  flex: 1;
+  padding: $space-2 $space-3;
+  background: $color-bg-input;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  font-size: $font-size-sm;
+  font-family: $font-body;
+  resize: none;
+  line-height: $line-height-normal;
+  transition: $transition-fast;
+
+  &::placeholder { color: $color-text-subtle; }
+  &:focus { outline: none; border-color: $color-accent-orange; }
+}
+
+.lg-chat-send {
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+  background: $color-accent-orange;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+  transition: $transition-fast;
+  align-self: flex-end;
+
+  &:hover:not(:disabled) { filter: brightness(1.1); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+}
+
+// ─── Chat Messages ────────────────────────────────────────────────
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  max-width: 85%;
+
+  &--own {
+    align-self: flex-end;
+    align-items: flex-end;
+
+    .chat-msg__bubble {
+      background: $color-accent-orange;
+      color: #fff;
+      border-radius: $radius-md $radius-md 4px $radius-md;
+      border-color: transparent;
+    }
+  }
+
+  &__author {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semi;
+    color: $color-accent-orange;
+    padding: 0 $space-1;
+  }
+
+  &__bubble {
+    background: $color-bg-elevated;
+    border: 1px solid $color-border;
+    border-radius: $radius-md $radius-md $radius-md 4px;
+    padding: $space-2 $space-3;
+    font-size: $font-size-sm;
+    color: $color-text-primary;
+    line-height: $line-height-normal;
+    word-break: break-word;
+  }
+
+  &__time {
+    font-size: 10px;
+    color: $color-text-subtle;
+    padding: 0 $space-1;
+  }
+}
+
+// ─── Modals ───────────────────────────────────────────────────────
+.lg-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+  padding: $space-4;
+}
+
+.lg-modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: $shadow-lg;
+  overflow-y: auto;
+}
+
+.lg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-5 $space-6;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+}
+
+.lg-modal-title {
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.lg-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-sm;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-muted;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover { background: rgba(255,255,255,0.1); color: $color-text-primary; }
+}
+
+.lg-modal-body {
+  padding: $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.lg-modal-success {
+  padding: $space-10 $space-8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+  text-align: center;
+}
+
+.success-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba($color-success, 0.15);
+  border: 2px solid rgba($color-success, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-success;
+}
+
+.success-name {
+  font-size: $font-size-lg;
+  color: $color-text-muted;
+  margin: 0;
+}
+
+.success-code-block {
+  width: 100%;
+  padding: $space-4 $space-5;
+  background: rgba($color-accent-orange, 0.04);
+  border: 1px solid rgba($color-accent-orange, 0.12);
+  border-radius: $radius-md;
+  text-align: center;
+}
+
+.success-code-label {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  margin: 0 0 $space-3;
+}
+
+.join-public {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-top: $space-4;
+  border-top: 1px solid $color-border;
+}
+
+.join-public-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+// ─── Shared reusable ─────────────────────────────────────────────
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  justify-content: center;
+}
+
+.invite-code {
+  font-family: 'Courier New', monospace;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: $color-accent-orange;
+  background: rgba($color-accent-orange, 0.08);
+  border: 1px solid rgba($color-accent-orange, 0.2);
+  border-radius: $radius-sm;
+  padding: $space-1 $space-3;
+}
+
+.btn-copy {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-1 $space-3;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover { background: rgba(255,255,255,0.1); color: $color-text-primary; }
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: $radius-full;
+  font-size: 9px;
+  font-weight: $font-weight-semi;
+
+  &--success { background: rgba($color-success, 0.15); color: $color-success; }
+  &--info    { background: rgba($color-accent-teal, 0.15); color: $color-accent-teal; }
+  &--muted   { background: rgba(255,255,255,0.06); color: $color-text-muted; }
+}
+
+.you-badge {
+  font-size: 9px;
+  font-weight: $font-weight-bold;
+  background: $color-accent-orange;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: $radius-full;
+  flex-shrink: 0;
+}
+
+.owner-badge { font-size: 13px; flex-shrink: 0; }
+
+// Form
+.form-field { display: flex; flex-direction: column; gap: $space-2; }
+
+.form-label {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-text-muted;
+}
+
+.form-input {
+  width: 100%;
+  padding: $space-3 $space-4;
+  background: $color-bg-input;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  font-size: $font-size-md;
+  font-family: $font-body;
+  transition: $transition-fast;
+  box-sizing: border-box;
+
+  &::placeholder { color: $color-text-subtle; }
+  &:focus { outline: none; border-color: $color-accent-orange; }
+  &--short { max-width: 160px; }
+}
+
+.form-hint { font-size: $font-size-xs; color: $color-text-subtle; }
+
+.form-toggle {
+  display: flex; align-items: center; gap: $space-3; cursor: pointer;
+  input[type="checkbox"] { display: none; }
+
+  &__track {
+    width: 40px; height: 22px;
+    background: $color-bg-elevated; border: 1px solid $color-border;
+    border-radius: $radius-full; position: relative; flex-shrink: 0; transition: $transition-fast;
+
+    &::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 14px; height: 14px; border-radius: $radius-full;
+      background: $color-text-subtle; transition: $transition-fast;
+    }
+  }
+
+  input:checked + &__track {
+    background: $color-accent-orange; border-color: $color-accent-orange;
+    &::after { left: 21px; background: #fff; }
+  }
+
+  &__label {
+    display: flex; flex-direction: column;
+    font-size: $font-size-sm; font-weight: $font-weight-medium; color: $color-text-primary;
+  }
+
+  &__hint { font-size: $font-size-xs; color: $color-text-muted; font-weight: $font-weight-regular; }
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: $space-2; padding: $space-3 $space-6;
+  border-radius: $radius-md; font-size: $font-size-sm; font-weight: $font-weight-semi;
+  font-family: $font-body; cursor: pointer; transition: $transition-fast; border: none;
+
+  &--primary {
+    background: $color-accent-orange; color: #fff;
+    &:hover:not(:disabled) { background: color.adjust($color-accent-orange, $lightness: -5%); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &--outline {
+    background: transparent; color: $color-text-primary; border: 1px solid $color-border;
+    &:hover:not(:disabled) { background: rgba(255,255,255,0.04); border-color: $color-border-light; }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+
+  &--ghost {
+    background: transparent; color: $color-text-muted; border: 1px solid $color-border;
+    &:hover:not(:disabled) { background: rgba(255,255,255,0.04); color: $color-text-primary; }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+
+  &--danger {
+    background: $color-danger; color: #fff;
+    &:hover:not(:disabled) { background: color.adjust($color-danger, $lightness: -5%); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &--full { width: 100%; }
+  &--sm { padding: $space-1 $space-3; font-size: $font-size-xs; }
+}
+
+// Leave button
+.lg-leave-btn {
+  display: inline-flex; align-items: center; gap: $space-2;
+  padding: $space-2 $space-4; border-radius: $radius-md;
+  background: rgba($color-danger, 0.1); border: 1px solid rgba($color-danger, 0.3);
+  color: $color-danger; font-size: $font-size-sm; font-weight: $font-weight-semi;
+  font-family: $font-body; cursor: pointer; transition: $transition-fast;
+
+  &:hover { background: rgba($color-danger, 0.2); border-color: rgba($color-danger, 0.5); }
+}
+
+// Leave confirmation modal
+.leave-confirm-modal {
+  background: $color-bg-elevated; border: 1px solid $color-border-light;
+  border-radius: $radius-lg; padding: $space-8; max-width: 400px; width: 100%;
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: $space-4;
+
+  &__icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba($color-danger, 0.1); border: 1px solid rgba($color-danger, 0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: $color-danger;
+  }
+
+  &__title {
+    font-size: $font-size-lg; font-weight: $font-weight-bold;
+    color: $color-text-primary; margin: 0;
+  }
+
+  &__text {
+    font-size: $font-size-sm; color: $color-text-muted;
+    line-height: 1.6; margin: 0;
+
+    strong { color: $color-text-primary; }
+  }
+
+  &__actions {
+    display: flex; gap: $space-3; width: 100%;
+
+    .btn { flex: 1; }
+  }
+}
+
+.btn-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+
+.alert {
+  padding: $space-3 $space-4; border-radius: $radius-md; font-size: $font-size-sm;
+  &--error { background: rgba($color-danger, 0.12); border: 1px solid rgba($color-danger, 0.3); color: $color-danger; }
+}
+
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid $color-border; border-top-color: $color-accent-orange;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+
+  &--sm { width: 20px; height: 20px; border-width: 2px; }
+}
+
+// Public leagues table
+.public-table {
+  background: $color-bg-elevated; border: 1px solid $color-border;
+  border-radius: $radius-md; overflow: hidden;
+
+  &__head {
+    display: grid; grid-template-columns: 1fr 70px 80px 60px;
+    gap: $space-2; padding: $space-2 $space-3;
+    background: $color-bg-elevated; border-bottom: 1px solid $color-border;
+    font-size: $font-size-xs; font-weight: $font-weight-semi;
+    color: $color-text-muted;
+  }
+}
+
+.public-row {
+  display: grid; grid-template-columns: 1fr 70px 80px 60px;
+  gap: $space-2; padding: $space-2 $space-3;
+  align-items: center; border-bottom: 1px solid $color-border;
+  &:last-child { border-bottom: none; }
+  &:hover { background: rgba(255,255,255,0.02); }
+
+  &__name {
+    display: flex; align-items: center; gap: $space-2;
+    font-size: $font-size-sm; color: $color-text-primary;
+    span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  &__teams, &__scoring {
+    font-size: $font-size-sm; color: $color-text-muted;
+    text-align: center; text-transform: capitalize;
+  }
+}
+
+.mini-avatar {
+  width: 28px; height: 28px; border-radius: $radius-sm;
+  background: $color-bg-elevated; border: 1px solid $color-border;
+  display: flex; align-items: center; justify-content: center;
+  font-family: $font-heading; font-size: $font-size-sm; font-weight: $font-weight-bold;
+  color: $color-text-muted; flex-shrink: 0;
+}
+
+.search-input { width: 160px; }
+
+.join-row { display: flex; gap: $space-3; align-items: center; }
+.join-input { flex: 1; max-width: 200px; }
+
+// ─── Team Popup ───────────────────────────────────────────────────
+.team-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+  padding: $space-4;
+}
+
+.team-popup {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  width: 100%;
+  max-width: 400px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+}
+
+.team-popup__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $color-border;
+  background: $color-bg-elevated;
+  flex-shrink: 0;
+  gap: $space-3;
+
+  &-left {
+    display: flex; align-items: center; gap: $space-3; min-width: 0;
+  }
+  &-right {
+    display: flex; align-items: center; gap: $space-3; flex-shrink: 0;
+  }
+}
+
+.team-popup__name {
+  font-family: $font-heading;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team-popup__owner-avatar {
+  width: 34px; height: 34px;
+  border-radius: $radius-full;
+  background: $color-bg-elevated;
+  border: 2px solid $color-border;
+  display: flex; align-items: center; justify-content: center;
+  font-size: $font-size-sm; font-weight: $font-weight-bold; color: $color-accent-orange;
+  flex-shrink: 0;
+}
+
+.team-popup__owner-label {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.team-popup__stat-inline {
+  display: flex; flex-direction: column; align-items: center;
+
+  &-val {
+    font-family: $font-heading;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    line-height: 1;
+  }
+  &-lbl {
+    font-size: 9px;
+    color: $color-text-muted;
+  }
+}
+
+.team-popup__close {
+  width: 26px; height: 26px;
+  border-radius: $radius-sm;
+  background: transparent;
+  border: 1px solid $color-border;
+  display: flex; align-items: center; justify-content: center;
+  color: $color-text-muted; cursor: pointer; transition: $transition-fast;
+  flex-shrink: 0;
+  &:hover { background: rgba(255,255,255,0.08); color: $color-text-primary; }
+}
+
+.team-popup__body {
+  padding: $space-3 $space-4;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.team-popup__spinner {
+  display: flex; justify-content: center; padding: $space-6;
+}
+
+.team-popup__section-lbl {
+  font-size: 10px;
+  font-weight: $font-weight-bold;
+  color: $color-text-subtle;
+  margin: 0;
+}
+
+.team-popup__roster {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: 5px $space-2;
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+
+  &--bench { opacity: 0.6; }
+
+  &__img {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: $color-bg-elevated;
+    flex-shrink: 0;
+    border: 1px solid $color-border;
+  }
+
+  &__info {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+
+  &__name {
+    font-size: 12px; font-weight: $font-weight-semi; color: $color-text-primary;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  &__meta {
+    font-size: 10px; color: $color-text-muted;
+  }
+
+  &__fp {
+    font-size: 11px; font-weight: $font-weight-bold;
+    color: $color-text-primary; flex-shrink: 0;
+  }
+}
+
+.lg-team-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: $color-accent-orange;
+  font-size: $font-size-sm;
+  font-family: $font-body;
+  font-weight: $font-weight-semi;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.12s, opacity 0.12s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover { opacity: 0.75; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ─── Mobile-only elements (hidden on desktop) ────────────────────
+.lg-mobile-back { display: none; }
+.lg-chat-fab    { display: none; }
+.lg-chat-close  { display: none; }
+
+// ─── Mobile Responsive ───────────────────────────────────────────
+@media (max-width: 768px) {
+  .lg-page {
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .lg-layout {
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+  }
+
+  // ── Sidebar: full screen list view ──
+  .lg-sidebar {
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
+    padding: $space-3;
+    gap: $space-3;
+    display: flex;
+    flex-direction: column;
+
+    &--hidden { display: none; }
+  }
+
+  .lg-my-panel {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  // ── Main: hidden until league selected ──
+  .lg-main {
+    display: none;
+    max-width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: none;
+    overflow-y: auto;
+
+    &--active { display: flex; }
+  }
+
+  // ── Back button ──
+  .lg-mobile-back {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    background: none;
+    border: none;
+    border-bottom: 1px solid $color-border;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    font-family: $font-body;
+    cursor: pointer;
+    padding: $space-3 $space-4;
+    width: 100%;
+    flex-shrink: 0;
+    transition: color 0.12s;
+
+    &:hover { color: $color-text-primary; }
+  }
+
+  .lg-main-head {
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  // ── Standings grid ──
+  .lg-standings {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .stnds-table { overflow: hidden; }
+
+  .stnds-head,
+  .stnds-row {
+    grid-template-columns: 36px 1fr 72px 72px;
+    gap: $space-2;
+    padding: $space-3 $space-3;
+    .col-manager { display: none; }
+  }
+
+  // ── Chat FAB ──
+  .lg-chat-fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: $radius-full;
+    background: $color-accent-orange;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba($color-accent-orange, 0.45);
+    transition: $transition-fast;
+    z-index: 50;
+
+    &:hover { filter: brightness(1.1); }
+
+    &__dot {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: $radius-full;
+      background: #fff;
+    }
+  }
+
+  // ── Chat overlay ──
+  .lg-chat-panel {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 65vh;
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    border: 1px solid $color-border-light;
+    border-bottom: none;
+    z-index: 60;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+
+    &--mobile-open { display: flex; }
+  }
+
+  // ── Chat close button ──
+  .lg-chat-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: $radius-full;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    color: $color-text-muted;
+    cursor: pointer;
+
+    &:hover { background: rgba(255,255,255,0.12); color: $color-text-primary; }
+  }
+
+  // Hide desktop-only chat panel when not open
+  .lg-chat-panel:not(.lg-chat-panel--mobile-open) { display: none; }
+}

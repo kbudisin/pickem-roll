@@ -1,0 +1,148 @@
+<div class="landing">
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════ -->
+  <section class="hero">
+
+    <!-- Court background pattern -->
+    <div class="hero__court">
+      <div class="court__center-circle"></div>
+      <div class="court__three-point-left"></div>
+      <div class="court__three-point-right"></div>
+      <div class="court__paint-left"></div>
+      <div class="court__paint-right"></div>
+      <div class="court__midline"></div>
+    </div>
+
+    <!-- Gradient overlays -->
+    <div class="hero__overlay"></div>
+
+    <!-- Navbar -->
+    <nav class="hero__nav">
+      <div class="nav__logo">
+        <span class="logo__pick">Pick'em</span><span class="logo__roll"> Roll</span>
+      </div>
+      <div class="nav__links">
+        <a href="#how-it-works">How it works</a>
+        <button class="btn btn--ghost btn--sm" (click)="goToAuth('login')">Sign In</button>
+      </div>
+    </nav>
+
+    <!-- Hero Content -->
+    <div class="hero__content">
+      <div class="hero__badge">
+        <span class="badge badge--orange">🏀 2026–27 NBA Season</span>
+      </div>
+
+      <h1 class="hero__title">
+        Build Your Squad.<br>
+        <span class="hero__title--accent">Own the Season.</span>
+      </h1>
+
+      <p class="hero__subtitle">
+        Draft real NBA players, score fantasy points on live stats,<br>
+        and dominate your league all season long.
+      </p>
+
+      <div class="hero__cta">
+        <button class="btn btn--primary btn--lg" (click)="goToAuth('register')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          Create League
+        </button>
+        <button class="btn btn--outline btn--lg" (click)="goToAuth('login')">
+          Join League
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero__scroll">
+      <span>Scroll to explore</span>
+      <div class="scroll__arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       HOW IT WORKS
+  ════════════════════════════════════════════ -->
+  <section class="features" id="how-it-works">
+    <div class="features__container">
+
+      <div class="features__header">
+        <span class="features__eyebrow">How it works</span>
+        <h2 class="features__title">Three steps to glory</h2>
+        <p class="features__subtitle">
+          Everything you need to compete in the ultimate NBA fantasy experience.
+        </p>
+      </div>
+
+      <div class="features__grid">
+        @for (card of features; track card.step) {
+          <div class="feature-card">
+            <div class="feature-card__step">{{ card.step }}</div>
+            <div class="feature-card__icon">{{ card.icon }}</div>
+            <h3 class="feature-card__title">{{ card.title }}</h3>
+            <p class="feature-card__desc">{{ card.description }}</p>
+          </div>
+        }
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CTA BANNER
+  ════════════════════════════════════════════ -->
+  <section class="cta-banner">
+    <div class="cta-banner__container">
+      <div class="cta-banner__content">
+        <h2 class="cta-banner__title">Ready to draft your team?</h2>
+        <p class="cta-banner__sub">Join thousands of managers competing right now.</p>
+      </div>
+      <div class="cta-banner__actions">
+        <button class="btn btn--primary btn--lg" (click)="goToAuth('register')">
+          Get Started — It's Free
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer__container">
+
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <span class="logo__pick">Pick'em</span><span class="logo__roll"> Roll</span>
+        </div>
+        <p class="footer__tagline">The premium NBA fantasy experience.</p>
+      </div>
+
+      <div class="footer__links">
+        <div class="footer__col">
+          <h4>Play</h4>
+          <a href="#how-it-works">How it Works</a>
+          <a (click)="goToAuth('register')" style="cursor:pointer">Create League</a>
+          <a (click)="goToAuth('login')" style="cursor:pointer">Sign In</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer__bottom">
+      <p>© 2026 Pick'em Roll. Not affiliated with the NBA.</p>
+      <p>Stats provided by ESPN.</p>
+    </div>
+  </footer>
+
+</div>

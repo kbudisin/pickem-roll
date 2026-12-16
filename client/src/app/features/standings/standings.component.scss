@@ -1,0 +1,394 @@
+@use '../../../styles/variables' as *;
+@use 'sass:color';
+
+.standings {
+  min-height: calc(100vh - #{$navbar-height});
+  background: $color-bg-base;
+  padding: $space-8 0 $space-16;
+}
+
+.standings__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+}
+
+// ─── Header ─────────────────────────────────────────────────────
+.standings-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    margin: 0 0 $space-1;
+  }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin: 0;
+  }
+}
+
+.round-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__num {
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+  }
+}
+
+// ─── Podium ──────────────────────────────────────────────────────
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-4;
+
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.podium-card {
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-5 $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: $transition-normal;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  &--1 {
+    border-color: #FFD700;
+    &::before { background: linear-gradient(90deg, #FFD700, #FFA500); }
+  }
+
+  &--2 {
+    border-color: #C0C0C0;
+    &::before { background: linear-gradient(90deg, #C0C0C0, #a0a0a0); }
+  }
+
+  &--3 {
+    border-color: #CD7F32;
+    &::before { background: linear-gradient(90deg, #CD7F32, #a0622a); }
+  }
+
+  &--own { box-shadow: 0 0 0 2px rgba($color-accent-orange, 0.4), $shadow-md; }
+
+  &__rank { font-size: 32px; line-height: 1; }
+
+  &__team {
+    font-family: $font-heading;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    line-height: $line-height-tight;
+  }
+
+  &__manager {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__pts { margin-top: $space-2; }
+
+  &__pts-num {
+    display: block;
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    line-height: 1;
+  }
+
+  &__pts-label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__round {
+    font-size: $font-size-xs;
+    color: $color-success;
+    font-weight: $font-weight-medium;
+    margin-top: $space-1;
+  }
+}
+
+// ─── Table ───────────────────────────────────────────────────────
+.standings-table {
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+// Column layout helper
+%standings-cols {
+  display: grid;
+  grid-template-columns: 48px 1fr 140px 100px 100px;
+  gap: $space-3;
+  align-items: center;
+  padding: $space-3 $space-5;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 48px 1fr 100px 80px;
+    .col-manager { display: none; }
+  }
+  @media (max-width: 480px) {
+    grid-template-columns: 40px 1fr 80px;
+    .col-round { display: none; }
+  }
+}
+
+.standings-table__head {
+  @extend %standings-cols;
+  background: $color-bg-elevated;
+  border-bottom: 1px solid $color-border;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-text-muted;
+}
+
+.standings-row {
+  @extend %standings-cols;
+  border-bottom: 1px solid $color-border;
+  transition: $transition-fast;
+
+  &:last-child { border-bottom: none; }
+  &:hover      { background: rgba(255,255,255,0.02); }
+
+  &--own {
+    background: rgba($color-accent-orange, 0.05);
+    &:hover { background: rgba($color-accent-orange, 0.08); }
+  }
+}
+
+// Rank
+.col-rank { display: flex; align-items: center; justify-content: center; }
+
+.rank-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-full;
+  background: $color-bg-elevated;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  color: $color-text-muted;
+
+  &.rank--gold   { background: rgba(#FFD700, 0.2); color: #FFD700; }
+  &.rank--silver { background: rgba(#C0C0C0, 0.2); color: #C0C0C0; }
+  &.rank--bronze { background: rgba(#CD7F32, 0.2); color: #CD7F32; }
+}
+
+// Team
+.col-team {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-width: 0;
+}
+
+.team-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  background: linear-gradient(135deg, $color-bg-elevated, $color-border-light);
+  border: 1px solid $color-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-heading;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.team-info { min-width: 0; }
+
+.team-name {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  color: $color-text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.you-badge {
+  font-size: 9px;
+  font-weight: $font-weight-bold;
+  background: $color-accent-orange;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: $radius-full;
+  flex-shrink: 0;
+}
+
+// Manager
+.col-manager {}
+
+.manager-name {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+// Points
+.col-round, .col-total {
+  text-align: center;
+}
+
+.round-pts {
+  font-size: $font-size-sm;
+  color: $color-success;
+  font-weight: $font-weight-medium;
+}
+
+.total-pts {
+  font-family: $font-heading;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semi;
+  color: $color-text-primary;
+}
+
+// Change
+.col-change { text-align: center; }
+
+.change-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  padding: 2px 6px;
+  border-radius: $radius-full;
+
+  &.change--up      { background: rgba($color-success, 0.15); color: $color-success; }
+  &.change--down    { background: rgba($color-danger, 0.15);  color: $color-danger; }
+  &.change--neutral { background: rgba(255,255,255,0.06);     color: $color-text-muted; }
+}
+
+// ─── Note ────────────────────────────────────────────────────────
+.standings-note {
+  font-size: $font-size-xs;
+  color: $color-text-subtle;
+  text-align: center;
+  margin: 0;
+}
+
+// ─── League tabs ─────────────────────────────────────────────────
+.league-tabs {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.league-tab {
+  padding: $space-2 $space-4;
+  border-radius: $radius-full;
+  border: 1px solid $color-border;
+  background: $color-bg-surface;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover { border-color: $color-accent-orange; color: $color-accent-orange; }
+
+  &--active {
+    background: $color-accent-orange;
+    border-color: $color-accent-orange;
+    color: #fff;
+  }
+}
+
+// ─── Empty / loading states ───────────────────────────────────────
+.standings-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-16 $space-4;
+  text-align: center;
+
+  &__icon { font-size: 48px; }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin: 0;
+  }
+
+  &__sub {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin: 0;
+  }
+}
+
+.standings-loading {
+  display: flex;
+  gap: $space-4;
+  padding: $space-4 0;
+}
+
+.skeleton-card {
+  flex: 1;
+  height: 140px;
+  border-radius: $radius-lg;
+  background: linear-gradient(90deg, $color-bg-surface 25%, $color-bg-elevated 50%, $color-bg-surface 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.standings-table-loading {
+  text-align: center;
+  padding: $space-8;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

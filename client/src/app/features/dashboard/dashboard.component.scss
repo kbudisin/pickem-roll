@@ -1,0 +1,1076 @@
+@use '../../../styles/variables' as *;
+@use 'sass:color';
+
+.dashboard {
+  min-height: calc(100vh - #{$navbar-height});
+  background: $color-bg-base;
+  padding: $space-8 0 $space-16;
+}
+
+.dashboard__inner {
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: 0 $space-6;
+}
+
+// ─── Header ────────────────────────────────────────────────────
+.dash__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: $space-8;
+
+  @media (max-width: 600px) { flex-direction: column; align-items: flex-start; gap: $space-4; }
+}
+
+.dash__greeting {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  margin: 0 0 $space-1;
+}
+
+.dash__title {
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.dash__round-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.round-badge__label {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.round-badge__num {
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+// ─── Grid ──────────────────────────────────────────────────────
+.dash__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-6;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Base Card ─────────────────────────────────────────────────
+.card {
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-6;
+  transition: $transition-normal;
+
+  &:hover { border-color: $color-border-light; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $space-5;
+  }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin: 0;
+  }
+
+  &__link {
+    font-size: $font-size-sm;
+    color: $color-accent-teal;
+    text-decoration: none;
+    transition: $transition-fast;
+    &:hover { color: color.adjust($color-accent-teal, $lightness: 10%); }
+  }
+
+  &__date {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__badge {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    padding: 3px 8px;
+    border-radius: $radius-full;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $space-4;
+    padding: $space-10 0;
+    text-align: center;
+  }
+
+  &__empty-icon {
+    color: $color-text-subtle;
+    opacity: 0.5;
+  }
+
+  &__empty-text {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin: 0;
+  }
+}
+
+// Badge colours
+.badge--teal    { background: rgba($color-accent-teal, 0.15); color: $color-accent-teal; }
+.badge--danger  { background: rgba($color-danger, 0.15);      color: $color-danger; }
+.badge--warning { background: rgba($color-warning, 0.15);     color: $color-warning; }
+.badge--default { background: rgba($color-text-muted, 0.15);  color: $color-text-muted; }
+
+// ─── CTA Button ────────────────────────────────────────────────
+.btn--orange {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-3 $space-6;
+  background: $color-accent-orange;
+  color: #fff;
+  text-decoration: none;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  transition: $transition-fast;
+  &:hover { background: color.adjust($color-accent-orange, $lightness: -8%); }
+}
+
+// ─── My Team Card ──────────────────────────────────────────────
+.team-stats {
+  &__name {
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin-bottom: $space-5;
+  }
+
+  &__numbers {
+    display: flex;
+    gap: $space-4;
+  }
+}
+
+.stat-pill {
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $space-4 $space-6;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  &__num {
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    line-height: 1;
+  }
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+// ─── Best of Last Night ────────────────────────────────────────
+.best-player {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-5;
+  background: $color-bg-elevated;
+  border-radius: $radius-md;
+  margin-bottom: $space-5;
+
+  &__avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: $radius-full;
+    background: linear-gradient(135deg, $color-accent-orange, #e07610);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid rgba($color-accent-orange, 0.4);
+  }
+
+  &__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  &__initials {
+    font-family: $font-heading;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: #fff;
+  }
+
+  &__info { flex: 1; }
+
+  &__name {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin-bottom: $space-2;
+  }
+
+  &__meta {
+    display: flex;
+    gap: $space-2;
+  }
+
+  &__pts {
+    text-align: right;
+  }
+
+  &__stats {
+    display: flex;
+    gap: $space-3;
+  }
+}
+
+.best-player--clickable {
+  cursor: pointer;
+  transition: $transition-fast;
+  &:hover { background: color.adjust($color-bg-elevated, $lightness: -3%); }
+}
+
+.team-logo-sm {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.team-tag, .pos-tag {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  padding: 2px 8px;
+  border-radius: $radius-full;
+}
+
+.team-tag { background: rgba($color-accent-teal, 0.15); color: $color-accent-teal; }
+.pos-tag  { background: rgba($color-text-muted, 0.15);  color: $color-text-muted; }
+
+.pts-num {
+  display: block;
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semi;
+  color: $color-text-primary;
+  line-height: 1;
+}
+
+.pts-label {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.mini-stat {
+  flex: 1;
+  background: $color-bg-base;
+  border-radius: $radius-sm;
+  padding: $space-3 0;
+  text-align: center;
+
+  &__val {
+    display: block;
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  &__key {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+// ─── Last Night Results ────────────────────────────────────────
+.results-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.team-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  background: $color-bg-elevated;
+  border-radius: $radius-sm;
+  transition: $transition-fast;
+
+  &[class*="--clickable"], &:has(.stats-btn) { cursor: pointer; }
+  &:hover { background: $color-bg-base; }
+
+  &__side {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    flex: 1;
+    color: $color-text-muted;
+
+    &--right { justify-content: flex-end; }
+    &.winner .result-row__team { color: $color-text-primary; }
+  }
+
+  &__team {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semi;
+    font-family: $font-heading;
+  }
+
+  &__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  &__score {
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    white-space: nowrap;
+
+    &--time {
+      font-size: $font-size-md;
+      color: $color-text-muted;
+    }
+  }
+
+  &__status {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.stats-btn {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semi;
+  color: $color-accent-teal;
+  background: rgba($color-accent-teal, 0.1);
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover { background: rgba($color-accent-teal, 0.2); }
+}
+
+// ─── Status labels ────────────────────────────────────────────
+.status--final    { color: $color-text-subtle !important; }
+.status--live     { color: $color-success !important; }
+.status--upcoming { color: $color-text-muted !important; }
+
+// ─── Injury Report ────────────────────────────────────────────
+.injury-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.injury-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+  background: $color-bg-elevated;
+  border-radius: $radius-sm;
+  gap: $space-3;
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__team {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semi;
+    color: $color-accent-teal;
+    background: rgba($color-accent-teal, 0.12);
+    padding: 1px 6px;
+    border-radius: $radius-full;
+    flex-shrink: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    flex-shrink: 0;
+  }
+
+  &__detail {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+// ─── Username Modal ────────────────────────────────────────────
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+  padding: $space-4;
+}
+
+.modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  padding: $space-10 $space-8;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: $shadow-lg;
+
+  &__icon { font-size: 48px; margin-bottom: $space-4; }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin: 0 0 $space-3;
+  }
+
+  &__subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin: 0 0 $space-6;
+    line-height: $line-height-normal;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-bottom: $space-6;
+    text-align: left;
+  }
+
+  &__input {
+    width: 100%;
+    padding: $space-4;
+    background: $color-bg-input;
+    border: 1px solid $color-border-light;
+    border-radius: $radius-md;
+    color: $color-text-primary;
+    font-size: $font-size-md;
+    font-family: $font-body;
+    outline: none;
+    box-sizing: border-box;
+    transition: $transition-fast;
+
+    &:focus { border-color: $color-accent-orange; }
+    &--error { border-color: $color-danger; }
+  }
+
+  &__error {
+    font-size: $font-size-xs;
+    color: $color-danger;
+  }
+
+  &__hint {
+    font-size: $font-size-xs;
+    color: $color-text-subtle;
+  }
+
+  &__btn {
+    width: 100%;
+    padding: $space-4;
+    background: $color-accent-orange;
+    color: #fff;
+    border: none;
+    border-radius: $radius-md;
+    font-size: $font-size-md;
+    font-weight: $font-weight-semi;
+    font-family: $font-body;
+    cursor: pointer;
+    transition: $transition-fast;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+
+    &:hover:not(:disabled) { background: color.adjust($color-accent-orange, $lightness: -8%); }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+}
+
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ─── Skeleton loader ───────────────────────────────────────────
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.skeleton-row {
+  height: 40px;
+  border-radius: $radius-sm;
+  background: linear-gradient(90deg, $color-bg-elevated 25%, $color-bg-base 50%, $color-bg-elevated 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+
+  &--tall { height: 60px; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.card__empty--sm {
+  padding: $space-6 0;
+}
+
+// ─── Join / Create League ──────────────────────────────────────
+.league-card__desc {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  line-height: $line-height-normal;
+  margin: 0 0 $space-6;
+}
+
+.league-card__actions {
+  display: flex;
+  gap: $space-3;
+  flex-wrap: wrap;
+}
+
+.btn--league {
+  flex: 1;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  font-family: $font-body;
+  cursor: pointer;
+  border: none;
+  transition: $transition-fast;
+
+  &:hover { filter: brightness(1.1); }
+}
+
+.btn--outline {
+  background: transparent;
+  border: 1px solid $color-border-light !important;
+  color: $color-text-primary;
+}
+
+// ─── My leagues in card ────────────────────────────────────────
+.league-loading {
+  display: flex; justify-content: center; padding: $space-4;
+}
+.league-spinner {
+  width: 20px; height: 20px;
+  border: 2px solid $color-border; border-top-color: $color-accent-orange;
+  border-radius: 50%; display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+.my-leagues-list {
+  display: flex; flex-direction: column; gap: $space-2; margin-bottom: $space-4;
+}
+
+.my-league-row {
+  display: flex; align-items: center; gap: $space-3;
+  padding: $space-2 $space-3;
+  background: $color-bg-elevated;
+  text-decoration: none;
+  cursor: pointer;
+  &:hover { background: $color-bg-surface; }
+  transition: background 0.15s;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+}
+
+.my-league-avatar {
+  width: 32px; height: 32px; border-radius: $radius-sm;
+  background: linear-gradient(135deg, $color-bg-surface, $color-border-light);
+  border: 1px solid $color-border;
+  display: flex; align-items: center; justify-content: center;
+  font-family: $font-heading; font-size: $font-size-md; font-weight: $font-weight-bold;
+  color: $color-accent-orange; flex-shrink: 0;
+}
+
+.my-league-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+
+.my-league-right {
+  display: flex; align-items: center; gap: $space-2; flex-shrink: 0;
+}
+
+.my-league-rank {
+  font-size: $font-size-xs; font-weight: $font-weight-bold;
+  color: $color-accent-orange;
+  background: rgba($color-accent-orange, 0.12);
+  padding: 2px 6px; border-radius: $radius-sm;
+}
+
+.my-league-arrow {
+  font-size: $font-size-sm; color: $color-text-muted;
+}
+
+.my-league-name {
+  font-size: $font-size-sm; font-weight: $font-weight-semi;
+  color: $color-text-primary; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.my-league-code-row { display: flex; align-items: center; gap: $space-2; }
+
+.my-league-code {
+  font-family: 'Courier New', monospace; font-size: $font-size-xs;
+  font-weight: $font-weight-bold; color: $color-accent-orange;
+  background: rgba($color-accent-orange, 0.08);
+  border: 1px solid rgba($color-accent-orange, 0.15);
+  border-radius: 4px; padding: 1px 6px; letter-spacing: 2px;
+}
+
+.copy-code-btn {
+  font-size: $font-size-xs; color: $color-text-muted;
+  background: none; border: none; cursor: pointer; padding: 0;
+  transition: $transition-fast;
+  &:hover { color: $color-text-primary; }
+}
+
+// ─── League Modals ─────────────────────────────────────────────
+.lg-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: $z-modal; padding: $space-4;
+}
+
+.lg-modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  padding: $space-8;
+  width: 100%; max-width: 440px;
+  display: flex; flex-direction: column; gap: $space-5;
+  box-shadow: $shadow-lg;
+
+  &__head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  &__title {
+    font-family: $font-heading; font-size: $font-size-xl; font-weight: $font-weight-semi;
+    color: $color-text-primary; margin: 0;
+  }
+
+  &__close {
+    width: 32px; height: 32px; border-radius: $radius-sm;
+    background: rgba(255,255,255,0.06); border: 1px solid $color-border;
+    display: flex; align-items: center; justify-content: center;
+    color: $color-text-muted; cursor: pointer; transition: $transition-fast;
+    &:hover { background: rgba(255,255,255,0.1); color: $color-text-primary; }
+  }
+}
+
+// Fields
+.lg-field { display: flex; flex-direction: column; gap: $space-2; }
+
+.lg-label {
+  font-size: $font-size-xs; font-weight: $font-weight-medium;
+  color: $color-text-muted;
+}
+
+.lg-input {
+  width: 100%; padding: $space-3 $space-4;
+  background: $color-bg-input; border: 1px solid $color-border;
+  border-radius: $radius-md; color: $color-text-primary;
+  font-size: $font-size-md; font-family: $font-body; box-sizing: border-box;
+  transition: $transition-fast;
+  &::placeholder { color: $color-text-subtle; }
+  &:focus { outline: none; border-color: $color-accent-orange; }
+
+  &--code {
+    text-transform: uppercase; letter-spacing: 3px;
+    font-size: 20px; font-family: 'Courier New', monospace;
+  }
+
+  &--short { max-width: 160px; }
+}
+
+.lg-code-row { display: flex; gap: $space-3; align-items: center; }
+
+.lg-hint { font-size: $font-size-xs; color: $color-text-subtle; }
+
+.lg-error {
+  font-size: $font-size-xs; color: $color-danger;
+  background: rgba($color-danger, 0.1); border: 1px solid rgba($color-danger, 0.25);
+  border-radius: $radius-sm; padding: $space-2 $space-3;
+}
+
+// Buttons
+.lg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: $space-2;
+  padding: $space-3 $space-5; border-radius: $radius-md;
+  font-size: $font-size-sm; font-weight: $font-weight-semi; font-family: $font-body;
+  cursor: pointer; transition: $transition-fast; border: none;
+
+  &--primary {
+    background: $color-accent-orange; color: #fff;
+    &:hover:not(:disabled) { filter: brightness(1.08); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &--outline {
+    background: transparent; color: $color-text-primary;
+    border: 1px solid $color-border;
+    &:hover { background: rgba(255,255,255,0.04); }
+  }
+
+  &--full { width: 100%; }
+}
+
+.lg-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+
+// Toggle
+.lg-toggle {
+  display: flex; align-items: center; gap: $space-3; cursor: pointer;
+  input[type="checkbox"] { display: none; }
+
+  &__track {
+    width: 40px; height: 22px;
+    background: $color-bg-elevated; border: 1px solid $color-border;
+    border-radius: $radius-full; position: relative; flex-shrink: 0; transition: $transition-fast;
+
+    &::after {
+      content: ''; position: absolute;
+      top: 3px; left: 3px; width: 14px; height: 14px;
+      border-radius: $radius-full; background: $color-text-subtle; transition: $transition-fast;
+    }
+  }
+
+  input:checked + &__track {
+    background: $color-accent-orange; border-color: $color-accent-orange;
+    &::after { left: 21px; background: #fff; }
+  }
+
+  &__label {
+    display: flex; flex-direction: column;
+    font-size: $font-size-sm; font-weight: $font-weight-medium; color: $color-text-primary;
+  }
+
+  &__hint { font-size: $font-size-xs; color: $color-text-muted; font-weight: $font-weight-regular; }
+}
+
+// Success state
+.lg-success {
+  display: flex; flex-direction: column; align-items: center; gap: $space-4;
+  padding: $space-4 0; text-align: center;
+
+  &__icon {
+    width: 52px; height: 52px; border-radius: $radius-full;
+    background: rgba($color-success, 0.15); border: 2px solid rgba($color-success, 0.3);
+    display: flex; align-items: center; justify-content: center; color: $color-success;
+  }
+
+  &__title {
+    font-family: $font-heading; font-size: $font-size-xl; font-weight: $font-weight-semi;
+    color: $color-text-primary; margin: 0;
+  }
+
+  &__name { font-size: $font-size-md; color: $color-text-muted; margin: 0; }
+
+  &__sub { font-size: $font-size-sm; color: $color-text-muted; margin: 0; }
+
+  &__code-row { display: flex; align-items: center; gap: $space-3; }
+}
+
+.lg-invite-code {
+  font-family: 'Courier New', monospace; font-size: $font-size-2xl;
+  font-weight: $font-weight-bold; color: $color-accent-orange;
+  background: rgba($color-accent-orange, 0.08);
+  border: 1px solid rgba($color-accent-orange, 0.2);
+  border-radius: $radius-sm; padding: $space-2 $space-5;
+  letter-spacing: 4px;
+}
+
+.lg-copy-btn {
+  padding: $space-2 $space-4; font-size: $font-size-sm; font-weight: $font-weight-medium;
+  font-family: $font-body; background: rgba(255,255,255,0.06);
+  border: 1px solid $color-border; border-radius: $radius-sm;
+  color: $color-text-muted; cursor: pointer; transition: $transition-fast;
+  &:hover { background: rgba(255,255,255,0.1); color: $color-text-primary; }
+}
+
+// ─── Scoring Breakdown Modal ──────────────────────────────────
+.sc-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+  padding: $space-4;
+}
+
+.sc-modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  width: 100%;
+  max-width: 460px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: $shadow-lg;
+}
+
+.sc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-5 $space-6;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+
+  &__player {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+  }
+
+  &__avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: $radius-full;
+    background: linear-gradient(135deg, $color-accent-orange, #e07610);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid rgba($color-accent-orange, 0.4);
+  }
+
+  &__name {
+    font-family: $font-heading;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    margin-bottom: $space-1;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+}
+
+.sc-body {
+  overflow-y: auto;
+  padding: $space-5 $space-6 $space-6;
+}
+
+.sc-section-label {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  color: $color-text-muted;
+  margin-bottom: $space-4;
+}
+
+.sc-lines {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.sc-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  background: $color-bg-elevated;
+
+  &--bonus { background: rgba($color-accent-teal, 0.08); }
+  &--neg   { background: rgba($color-danger, 0.06); }
+
+  &__label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+  }
+
+  &__stat {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-align: right;
+    min-width: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__mul {
+    font-size: $font-size-xs;
+    color: $color-text-subtle;
+    text-align: right;
+    min-width: 52px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__pts {
+    font-family: $font-heading;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    text-align: right;
+    min-width: 48px;
+    font-variant-numeric: tabular-nums;
+
+    &--neg { color: $color-danger; }
+  }
+}
+
+.sc-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-4;
+  margin-top: $space-5;
+  border-top: 1px solid $color-border;
+
+  &__label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semi;
+    color: $color-text-muted;
+  }
+
+  &__pts {
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+}
+
+// ─── News ──────────────────────────────────────────────────────
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.news-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-4;
+  border-radius: $radius-sm;
+  transition: $transition-fast;
+
+  &:hover { background: $color-bg-elevated; }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    flex: 1;
+  }
+
+  &__title {
+    font-size: $font-size-sm;
+    color: $color-text-primary;
+    margin: 0;
+    line-height: $line-height-normal;
+  }
+
+  &__time {
+    font-size: $font-size-xs;
+    color: $color-text-subtle;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+}

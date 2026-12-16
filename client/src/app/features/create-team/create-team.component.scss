@@ -1,0 +1,1049 @@
+@use '../../../styles/variables' as *;
+@use 'sass:color';
+
+// ─── Step 1 ────────────────────────────────────────────────────
+.ct {
+  min-height: calc(100vh - #{$navbar-height});
+  background: $color-bg-base;
+  padding: $space-6;
+}
+
+.step-card {
+  max-width: 480px;
+  margin: $space-16 auto 0;
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  padding: $space-10 $space-8;
+  text-align: center;
+  box-shadow: $shadow-lg;
+
+  &__icon { font-size: 44px; margin-bottom: $space-4; }
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    margin: 0 0 $space-3;
+  }
+
+  &__subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin: 0 0 $space-6;
+    line-height: $line-height-normal;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-bottom: $space-6;
+    text-align: left;
+  }
+
+  &__label  { font-size: $font-size-sm; font-weight: $font-weight-semi; color: $color-text-muted; }
+
+  &__input {
+    width: 100%;
+    padding: $space-4;
+    background: $color-bg-input;
+    border: 1px solid $color-border-light;
+    border-radius: $radius-md;
+    color: $color-text-primary;
+    font-size: $font-size-md;
+    font-family: $font-body;
+    outline: none;
+    box-sizing: border-box;
+    transition: $transition-fast;
+    &:focus    { border-color: $color-accent-orange; }
+    &--error   { border-color: $color-danger; }
+  }
+
+  &__error { font-size: $font-size-xs; color: $color-danger; }
+  &__hint  { font-size: $font-size-xs; color: $color-text-subtle; }
+
+  &__btn {
+    width: 100%;
+    padding: $space-4;
+    background: $color-accent-orange;
+    color: #fff;
+    border: none;
+    border-radius: $radius-md;
+    font-size: $font-size-md;
+    font-weight: $font-weight-semi;
+    font-family: $font-body;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    transition: $transition-fast;
+    &:hover { background: color.adjust($color-accent-orange, $lightness: -8%); }
+  }
+}
+
+// ─── Step 2 layout ──────────────────────────────────────────────
+.ct__layout {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: $space-4;
+  max-width: 1360px;
+  margin: 0 auto;
+  height: calc(100vh - #{$navbar-height} - #{$space-10});
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; height: auto; }
+}
+
+.ct__left {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  overflow-y: auto;
+  padding-bottom: $space-2;
+}
+
+// ── Body: side-panel + court-area side by side ──────────────────
+.ct__body {
+  display: flex;
+  gap: $space-2;
+  flex: 1;
+  min-height: 0;
+  align-items: flex-start;
+}
+
+// ── Side panel (Formation + Captain) ───────────────────────────
+.ct__side-panel {
+  width: 124px;
+  flex-shrink: 0;
+  align-self: flex-start;          // ← only as tall as its content
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-3 $space-2;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.side-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.side-panel__label {
+  font-size: 9px;
+  font-weight: $font-weight-semi;
+  color: $color-text-subtle;
+}
+
+.side-panel__formations {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-panel__fmbtn {
+  width: 100%;
+  padding: 5px $space-2;
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  color: $color-text-muted;
+  font-size: 11px;
+  font-weight: $font-weight-semi;
+  font-family: $font-heading;
+  cursor: pointer;
+  transition: $transition-fast;
+  text-align: center;
+
+  &:hover { border-color: $color-border-light; color: $color-text-primary; }
+
+  &--active {
+    background: rgba($color-accent-orange, 0.12);
+    border-color: $color-accent-orange;
+    color: $color-accent-orange;
+  }
+}
+
+.side-panel__divider {
+  height: 1px;
+  background: $color-border;
+  margin: 0 (- $space-2);
+}
+
+.side-panel__captbtn {
+  width: 100%;
+  padding: 6px $space-2;
+  background: rgba(#ffd700, 0.08);
+  border: 1px solid rgba(#ffd700, 0.3);
+  border-radius: $radius-sm;
+  color: #ffd700;
+  font-size: 10px;
+  font-weight: $font-weight-semi;
+  font-family: $font-body;
+  cursor: pointer;
+  transition: $transition-fast;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  line-height: 1.3;
+  word-break: break-word;
+
+  &:hover { background: rgba(#ffd700, 0.15); }
+
+  &--cancel {
+    background: rgba($color-accent-teal, 0.1);
+    border-color: rgba($color-accent-teal, 0.4);
+    color: $color-accent-teal;
+  }
+
+  &--set {
+    font-size: 9px;
+  }
+}
+
+.side-panel__hint {
+  font-size: 9px;
+  color: $color-accent-teal;
+  text-align: center;
+  margin: 0;
+  line-height: 1.4;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+// ── Court area (fills remaining space) ─────────────────────────
+.ct__court-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.ct__right {
+  display: flex;
+  flex-direction: column;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  padding: $space-4;
+  overflow: hidden;
+  height: 100%;
+}
+
+// ─── Transfers badge ────────────────────────────────────────────
+.xfer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  align-self: flex-start;
+  padding: $space-2 $space-4;
+  background: rgba($color-accent-teal, 0.1);
+  border: 1px solid rgba($color-accent-teal, 0.3);
+  border-radius: $radius-full;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semi;
+  color: $color-accent-teal;
+}
+
+// ─── Compact budget in sidebar ──────────────────────────────────
+.side-budget {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  &__nums {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+
+  &__used {
+    font-family: $font-heading;
+    font-size: $font-size-md;
+    font-weight: $font-weight-semi;
+    color: $color-text-primary;
+    line-height: 1;
+    white-space: nowrap;
+    &--warn { color: $color-danger; }
+  }
+
+  &__sep   { font-size: $font-size-xs; color: $color-text-subtle; white-space: nowrap; }
+  &__total { font-size: $font-size-xs; color: $color-text-muted; font-weight: $font-weight-semi; white-space: nowrap; }
+
+  &__bar {
+    height: 4px;
+    background: $color-bg-elevated;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    background: $color-accent-orange;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    &--warn   { background: $color-warning; }
+    &--danger { background: $color-danger; }
+  }
+}
+
+// ─── Court ──────────────────────────────────────────────────────
+.court-wrap {
+  position: relative;
+  border-radius: $radius-lg;
+  overflow: visible;
+  flex-shrink: 1;
+  width: 100%;
+}
+
+.court-svg {
+  display: block;
+  width: 100%;
+  height: auto;  // natural SVG height = width × (270/300) — no distortion
+  border-radius: $radius-lg;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+// ─── Court slots ────────────────────────────────────────────────
+.court-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+
+  &__avatar {
+    width: clamp(54px, 6.8vw, 96px); height: clamp(54px, 6.8vw, 96px);
+    border-radius: 50%;
+    border: 2px solid $color-border-light;
+    background: $color-bg-elevated;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    img  { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    span { font-size: clamp(12px, 1.3vw, 18px); font-weight: $font-weight-bold; color: $color-text-primary; }
+
+    &--original { border-color: rgba($color-accent-teal, 0.5); }
+  }
+
+  &--active .court-slot__avatar,
+  &--active .court-slot__empty {
+    border-color: $color-accent-orange;
+    box-shadow: 0 0 0 3px rgba($color-accent-orange, 0.3);
+  }
+
+  &--captain .court-slot__avatar {
+    border-color: #ffd700;
+    box-shadow: 0 0 0 3px rgba(#ffd700, 0.3);
+  }
+
+  &--pick-mode .court-slot__avatar {
+    border-color: $color-accent-teal;
+    box-shadow: 0 0 0 3px rgba($color-accent-teal, 0.35);
+    animation: pick-pulse 1.2s ease-in-out infinite;
+  }
+
+  &__c-badge {
+    position: absolute;
+    top: -3px; left: -3px;
+    width: clamp(13px, 1.3vw, 20px); height: clamp(13px, 1.3vw, 20px);
+    background: #ffd700; color: #000;
+    font-size: clamp(7px, 0.8vw, 11px); font-weight: $font-weight-bold;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  &__lock {
+    position: absolute;
+    bottom: 1px; right: 1px;
+    width: clamp(10px, 1vw, 16px); height: clamp(10px, 1vw, 16px);
+    background: $color-bg-surface;
+    border: 1px solid $color-border;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: $color-accent-teal;
+  }
+
+  &__empty {
+    width: clamp(54px, 6.8vw, 96px); height: clamp(54px, 6.8vw, 96px);
+    border-radius: 50%;
+    border: 2px dashed rgba($color-border-light, 0.6);
+    background: rgba($color-bg-elevated, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  &__pos {
+    font-family: $font-heading;
+    font-size: clamp(10px, 1.2vw, 16px); font-weight: $font-weight-bold;
+    color: $color-text-muted; line-height: 1;
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    pointer-events: none;
+    border-radius: 5px;
+    overflow: hidden;
+    min-width: clamp(60px, 8vw, 110px);
+    max-width: clamp(70px, 10vw, 130px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+
+  &__name {
+    font-size: clamp(10px, 1.1vw, 14px);
+    font-weight: $font-weight-bold;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    background: #111;
+    padding: 3px clamp(6px, 0.8vw, 10px) 2px;
+    line-height: 1.3;
+  }
+
+  &__price {
+    font-size: clamp(9px, 1vw, 13px);
+    font-weight: $font-weight-bold;
+    color: $color-accent-orange;
+    text-align: center;
+    background: #fff;
+    padding: 2px clamp(6px, 0.8vw, 10px) 3px;
+    line-height: 1.2;
+  }
+
+  &__remove {
+    position: absolute;
+    top: -6px; right: -2px;
+    width: clamp(14px, 1.5vw, 22px); height: clamp(14px, 1.5vw, 22px);
+    background: $color-danger; color: #fff;
+    border: none; border-radius: 50%;
+    font-size: clamp(10px, 1vw, 14px); line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 3; padding: 0;
+  }
+
+  &:hover .court-slot__remove { opacity: 1; }
+}
+
+@keyframes pick-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba($color-accent-teal, 0.35); }
+  50%       { box-shadow: 0 0 0 6px rgba($color-accent-teal, 0.15); }
+}
+
+// ─── Bench row ──────────────────────────────────────────────────
+.bench-row  {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+.bench-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, clamp(72px, 11.5vw, 200px));
+  gap: $space-2;
+  margin-left: 5%;
+}
+
+// ─── Bench / 6th Man cards ──────────────────────────────────────
+.bcard {
+  position: relative;
+  background: $color-bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: 6px $space-2 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+  height: clamp(80px, 14vh, 148px);
+  overflow: hidden;
+
+  &:hover   { border-color: $color-border-light; }
+
+  &--active {
+    border-color: $color-accent-orange;
+    background: rgba($color-accent-orange, 0.04);
+  }
+
+  // 6th Man is wider with gold accents
+  &--sixth {
+    flex: 0 0 clamp(80px, 14vw, 206px);
+    height: clamp(80px, 14vh, 148px);
+    overflow: hidden;
+    justify-content: center;
+    border-color: rgba(#ffd700, 0.25);
+
+    &.bcard--active {
+      border-color: #ffd700;
+      background: rgba(#ffd700, 0.04);
+    }
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  &__role {
+    font-size: 8px;
+    font-weight: $font-weight-bold;
+    color: $color-text-subtle;
+
+    &--gold { color: #ffd700; }
+  }
+
+  &__pct {
+    font-size: 8px;
+    font-weight: $font-weight-bold;
+    color: $color-accent-teal;
+    background: rgba($color-accent-teal, 0.12);
+    padding: 1px 5px;
+    border-radius: 3px;
+
+    &--gold { color: #ffd700; background: rgba(#ffd700, 0.12); }
+  }
+
+  // Player photo
+  &__img {
+    width: clamp(36px, 6vw, 60px);
+    height: clamp(36px, 6vw, 60px);
+    border-radius: 50%;
+    border: 2px solid $color-border-light;
+    background: $color-bg-elevated;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+    &--sm { width: clamp(28px, 4.8vw, 48px); height: clamp(28px, 4.8vw, 48px); }
+  }
+
+  &__init {
+    font-size: 16px;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__name {
+    font-size: 11px;
+    font-weight: $font-weight-bold;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-align: center;
+    background: #111;
+    border-radius: 5px 5px 0 0;
+    padding: 3px 8px 2px;
+    line-height: 1.3;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+
+  &__sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 0 0 5px 5px;
+    padding: 2px 8px 3px;
+  }
+
+  &__team {
+    display: none;
+  }
+
+  &__price {
+    font-size: 10px;
+    font-weight: $font-weight-bold;
+    color: $color-accent-orange;
+    line-height: 1.2;
+  }
+
+  // Remove button — top right corner
+  &__rm {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 16px;
+    height: 16px;
+    background: $color-danger;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 0;
+    z-index: 2;
+  }
+
+  &:hover &__rm { opacity: 1; }
+
+  &__empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba($color-text-subtle, 0.35);
+    padding: $space-1 0;
+  }
+}
+
+
+// ─── Right panel ────────────────────────────────────────────────
+.pp-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: $space-3; flex-shrink: 0; }
+
+.pp-title {
+  font-family: $font-heading; font-size: $font-size-lg; font-weight: $font-weight-semi;
+  color: $color-text-primary;
+}
+
+.pp-save {
+  display: flex; align-items: center; gap: $space-2;
+  padding: $space-2 $space-5;
+  background: $color-accent-orange; color: #fff;
+  border: none; border-radius: $radius-sm;
+  font-size: $font-size-sm; font-weight: $font-weight-semi; font-family: $font-body;
+  cursor: pointer; white-space: nowrap; transition: $transition-fast;
+
+  &:hover:not(:disabled) { background: color.adjust($color-accent-orange, $lightness: -8%); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.pp-error { font-size: $font-size-xs; color: $color-danger; margin-bottom: $space-2; flex-shrink: 0; }
+
+.pp-search-wrap { position: relative; margin-bottom: $space-3; flex-shrink: 0; }
+.pp-search-ico  { position: absolute; left: $space-3; top: 50%; transform: translateY(-50%); color: $color-text-subtle; pointer-events: none; }
+
+.pp-search {
+  width: 100%;
+  padding: $space-3 $space-3 $space-3 $space-8;
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  color: $color-text-primary;
+  font-size: $font-size-sm; font-family: $font-body;
+  outline: none; box-sizing: border-box; transition: $transition-fast;
+  &:focus       { border-color: $color-accent-orange; }
+  &::placeholder { color: $color-text-subtle; }
+}
+
+// ── Filters bar (wrapper za sve filtere) ─────────────────────
+.pp-filters-bar {
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $space-3;
+  margin-bottom: $space-3;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+// Position tabs row
+.pp-tabs-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+// Bottom row: affordable + selects
+.pp-bottom-row {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.affordable-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid $color-border;
+  background: $color-bg-surface;
+  color: $color-text-muted;
+  font-size: 11px;
+  font-weight: $font-weight-semi;
+  font-family: $font-body;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $color-text-subtle;
+    transition: background 0.15s;
+  }
+
+  &--active {
+    border-color: $color-accent-orange;
+    color: $color-accent-orange;
+    background: rgba($color-accent-orange, 0.1);
+    .affordable-btn__dot { background: $color-accent-orange; }
+  }
+
+  &:hover:not(.affordable-btn--active) {
+    border-color: $color-border-light;
+    color: $color-text-primary;
+  }
+}
+
+.pp-filters {
+  display: flex;
+  gap: $space-2;
+  margin-bottom: $space-3;
+  flex-shrink: 0;
+}
+
+.pp-tab {
+  padding: 3px 7px;
+  background: $color-bg-elevated; border: 1px solid $color-border; border-radius: $radius-sm;
+  color: $color-text-muted; font-size: 11px; font-weight: $font-weight-semi;
+  cursor: pointer; transition: $transition-fast;
+  &:hover    { color: $color-text-primary; }
+  &--active  { background: rgba($color-accent-orange, 0.12); border-color: $color-accent-orange; color: $color-accent-orange; }
+}
+
+.pp-sel {
+  flex: 1;
+  min-width: 80px;
+  padding: 5px $space-2;
+  background: $color-bg-elevated;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  color: $color-text-muted;
+  font-size: 11px;
+  font-family: $font-body;
+  cursor: pointer;
+  outline: none;
+  appearance: auto;
+  transition: $transition-fast;
+
+  &:focus, &:hover { border-color: $color-border-light; color: $color-text-primary; }
+  &:focus { border-color: $color-accent-orange; }
+}
+
+.pp-cols {
+  display: grid;
+  grid-template-columns: 40px 1fr 56px 52px 30px;
+  gap: $space-2;
+  padding: $space-1 $space-3;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+  border-bottom: 1px solid $color-border;
+  span {
+    font-size: 10px;
+    color: $color-text-subtle;
+    font-weight: $font-weight-semi;
+    &:nth-child(n+3) { text-align: right; }
+  }
+}
+
+.pp-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0; min-height: 0; }
+
+.pp-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 56px 52px 30px;
+  align-items: center;
+  gap: $space-2;
+  padding: 6px $space-3;
+  border-radius: $radius-sm;
+  transition: background 0.12s;
+  cursor: pointer;
+  border-bottom: 1px solid rgba($color-border, 0.4);
+
+  &:hover        { background: $color-bg-elevated; }
+  &--expensive   { opacity: 0.45; }
+  &--ske {
+    height: 46px; border-radius: $radius-sm;
+    background: linear-gradient(90deg, $color-bg-elevated 25%, $color-bg-base 50%, $color-bg-elevated 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite;
+    display: flex; align-items: center; gap: $space-3; padding: $space-2;
+  }
+}
+
+.ske-av  { width: 44px; height: 44px; border-radius: 50%; background: $color-bg-base; flex-shrink: 0; }
+.ske-txt { flex: 1; height: 14px; border-radius: $radius-sm; background: $color-bg-base; }
+
+.pp-av {
+  width: 40px; height: 40px; border-radius: 50%; background: $color-bg-elevated; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  border: 1px solid $color-border;
+  img  { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  span { font-size: 11px; font-weight: $font-weight-bold; color: $color-text-primary; }
+}
+
+.pp-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pp-name { font-size: 13px; font-weight: $font-weight-semi; color: $color-text-primary; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-meta { display: flex; gap: $space-1; align-items: center; }
+
+.pp-price {
+  font-size: 12px; font-weight: $font-weight-bold; color: $color-accent-orange; text-align: right;
+  font-variant-numeric: tabular-nums;
+  &--over { color: $color-danger; }
+}
+.pp-fp {
+  font-size: 12px; font-weight: $font-weight-bold; color: $color-text-primary; text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-add {
+  width: 26px; height: 26px;
+  background: rgba($color-accent-orange, 0.12); border: 1px solid rgba($color-accent-orange, 0.3);
+  border-radius: 50%; color: $color-accent-orange;
+  font-size: 16px; font-weight: 400;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: $transition-fast; padding: 0; line-height: 1;
+
+  &:hover:not(:disabled) { background: $color-accent-orange; color: #fff; }
+  &:disabled { opacity: 0.25; cursor: not-allowed; }
+}
+
+.pp-empty { padding: $space-10; text-align: center; color: $color-text-muted; font-size: $font-size-sm; }
+
+.pp-pages { display: flex; align-items: center; justify-content: center; gap: $space-3; padding: $space-2 0; border-top: 1px solid $color-border; flex-shrink: 0; }
+.pg-info  { font-size: $font-size-xs; color: $color-text-muted; }
+
+.pg-btn {
+  width: 28px; height: 28px;
+  background: $color-bg-elevated; border: 1px solid $color-border; border-radius: $radius-sm;
+  color: $color-text-muted; font-size: $font-size-md; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  &:hover:not(:disabled) { border-color: $color-border-light; color: $color-text-primary; }
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+}
+
+.pp-rules {
+  display: flex; align-items: center; gap: $space-2; flex-wrap: wrap;
+  padding: $space-3 0 0; border-top: 1px solid $color-border; margin-top: auto; flex-shrink: 0;
+  span { font-size: 11px; color: $color-text-subtle; }
+  &__dot { color: $color-border-light; }
+
+  &__grp {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: rgba(255,255,255,0.04); border: 1px solid $color-border;
+    border-radius: $radius-sm; padding: 2px 6px;
+    transition: border-color 0.15s, background 0.15s;
+
+    &--full {
+      border-color: $color-accent-teal;
+      background: rgba($color-accent-teal, 0.1);
+      .pp-rules__letter { color: $color-accent-teal; }
+      .pp-rules__cnt    { color: $color-accent-teal; }
+    }
+  }
+
+  &__letter {
+    font-size: 11px; font-weight: $font-weight-bold;
+    color: $color-text-muted;
+  }
+
+  &__cnt {
+    font-size: 11px; font-weight: $font-weight-semi; color: $color-text-primary;
+  }
+
+  &__max {
+    font-size: 10px; color: $color-text-subtle; font-weight: $font-weight-regular;
+  }
+
+  &__warn { color: $color-danger !important; }
+}
+
+// ─── Tags ───────────────────────────────────────────────────────
+.tag--teal  { font-size: 10px; font-weight: $font-weight-semi; padding: 1px 5px; border-radius: $radius-full; background: rgba($color-accent-teal, 0.12); color: $color-accent-teal; }
+.tag--muted { font-size: 10px; font-weight: $font-weight-semi; padding: 1px 5px; border-radius: $radius-full; background: rgba($color-text-muted, 0.12); color: $color-text-muted; }
+
+// ─── Team Name Modal ────────────────────────────────────────────
+.name-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: $z-modal; padding: $space-4;
+}
+
+.name-modal {
+  background: $color-bg-surface;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-xl;
+  padding: $space-10 $space-8;
+  max-width: 420px; width: 100%;
+  text-align: center;
+  box-shadow: $shadow-lg;
+
+  &__icon  { font-size: 44px; margin-bottom: $space-4; }
+
+  &__title {
+    font-family: $font-heading; font-size: $font-size-2xl; font-weight: $font-weight-semi;
+    color: $color-text-primary; margin: 0 0 $space-3;
+  }
+
+  &__sub { font-size: $font-size-sm; color: $color-text-muted; margin: 0 0 $space-6; }
+
+  &__field { margin-bottom: $space-5; text-align: left; }
+
+  &__input {
+    width: 100%; padding: $space-4;
+    background: $color-bg-input; border: 1px solid $color-border-light;
+    border-radius: $radius-md; color: $color-text-primary;
+    font-size: $font-size-md; font-family: $font-body;
+    outline: none; box-sizing: border-box; transition: $transition-fast;
+    &:focus  { border-color: $color-accent-orange; }
+    &--error { border-color: $color-danger; }
+  }
+
+  &__error { display: block; font-size: $font-size-xs; color: $color-danger; margin-top: $space-1; }
+
+  &__label {
+    display: block; font-size: $font-size-xs; font-weight: $font-weight-semi;
+    color: $color-text-muted;
+    margin-bottom: $space-2;
+  }
+
+  &__select {
+    width: 100%; padding: $space-3 $space-4;
+    background: $color-bg-input; border: 1px solid $color-border-light;
+    border-radius: $radius-md; color: $color-text-primary;
+    font-size: $font-size-md; font-family: $font-body;
+    outline: none; box-sizing: border-box; transition: $transition-fast;
+    cursor: pointer;
+    &:focus { border-color: $color-accent-orange; }
+    option { background: $color-bg-elevated; }
+  }
+
+  &__btn {
+    width: 100%; padding: $space-4;
+    background: $color-accent-orange; color: #fff;
+    border: none; border-radius: $radius-md;
+    font-size: $font-size-md; font-weight: $font-weight-semi; font-family: $font-body;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: $space-2;
+    transition: $transition-fast;
+    &:hover:not(:disabled) { background: color.adjust($color-accent-orange, $lightness: -8%); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+}
+
+// ─── Price range slider ─────────────────────────────────────────
+.price-slider {
+  padding: $space-2 $space-2 $space-1;
+  flex-shrink: 0;
+
+  &__labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $space-2;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: $color-accent-orange;
+    font-weight: $font-weight-semi;
+  }
+
+  &__range-label {
+    color: $color-text-subtle;
+    font-size: 10px;
+    font-weight: $font-weight-regular;
+  }
+
+  &__track {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    margin: 8px 0;
+  }
+
+  &__thumb {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    pointer-events: none;
+
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: $color-accent-orange;
+      border: 2px solid $color-bg-surface;
+      box-shadow: 0 0 0 1px rgba($color-accent-orange, 0.4);
+      cursor: pointer;
+      pointer-events: all;
+      transition: box-shadow 0.15s;
+    }
+
+    &::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: $color-accent-orange;
+      border: 2px solid $color-bg-surface;
+      box-shadow: 0 0 0 1px rgba($color-accent-orange, 0.4);
+      cursor: pointer;
+      pointer-events: all;
+    }
+
+    &:focus::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px rgba($color-accent-orange, 0.3);
+    }
+  }
+}
+
+// ─── Shared ─────────────────────────────────────────────────────
+.btn-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

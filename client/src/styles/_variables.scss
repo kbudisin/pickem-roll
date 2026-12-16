@@ -1,0 +1,89 @@
+// ================================================================
+// Pick'em Roll — Design Tokens
+// ================================================================
+
+// ─── Colors ──────────────────────────────────────────────────
+$color-bg-base:     #0F1923;   // dark navy — main background
+$color-bg-surface:  #1A2634;   // card surfaces
+$color-bg-elevated: #243447;   // dropdowns, modals
+$color-bg-input:    #1E2F40;   // input fields
+
+$color-accent-orange: #F7941D; // primary CTA, highlights
+$color-accent-teal:   #00B4D8; // secondary accent
+$color-success:       #22C55E; // positive stats, wins
+$color-danger:        #EF4444; // injuries, losses, turnovers
+$color-warning:       #F59E0B; // caution
+
+$color-text-primary:  #F1F5F9; // main text
+$color-text-muted:    #94A3B8; // secondary text, labels
+$color-text-subtle:   #475569; // placeholders, disabled
+$color-border:        #243447; // card borders, dividers
+$color-border-light:  #2D3F52; // lighter borders
+
+// ─── Typography ──────────────────────────────────────────────
+$font-heading:  'Inter', 'DM Sans', system-ui, sans-serif;
+$font-body:     'Inter', 'DM Sans', system-ui, sans-serif;
+
+$font-size-xs:  11px;
+$font-size-sm:  13px;
+$font-size-md:  15px;
+$font-size-lg:  18px;
+$font-size-xl:  24px;
+$font-size-2xl: 32px;
+$font-size-3xl: 48px;
+$font-size-4xl: 64px;
+$font-size-hero:96px;
+
+$font-weight-regular: 400;
+$font-weight-medium:  500;
+$font-weight-semi:    600;
+$font-weight-bold:    700;
+
+$line-height-tight:  1.1;
+$line-height-normal: 1.6;
+$line-height-loose:  1.6;
+
+// ─── Spacing (8px grid) ──────────────────────────────────────
+$space-1:  4px;
+$space-2:  8px;
+$space-3:  12px;
+$space-4:  16px;
+$space-5:  20px;
+$space-6:  24px;
+$space-8:  32px;
+$space-10: 40px;
+$space-12: 48px;
+$space-16: 64px;
+$space-20: 80px;
+$space-24: 96px;
+
+// ─── Border Radius ───────────────────────────────────────────
+$radius-sm:   6px;
+$radius-md:   10px;
+$radius-lg:   16px;
+$radius-xl:   24px;
+$radius-full: 9999px;
+
+// ─── Shadows ─────────────────────────────────────────────────
+$shadow-sm:   0 1px 3px rgba(0, 0, 0, 0.3);
+$shadow-md:   0 4px 12px rgba(0, 0, 0, 0.4);
+$shadow-lg:   0 8px 32px rgba(0, 0, 0, 0.5);
+$shadow-glow-orange: none;
+$shadow-glow-teal:   none;
+
+// ─── Layout ──────────────────────────────────────────────────
+$max-width:      1440px;
+$navbar-height:  68px;
+$sidebar-width:  260px;
+
+// ─── Transitions ─────────────────────────────────────────────
+$transition-fast:   all 0.15s ease;
+$transition-normal: all 0.25s ease;
+$transition-slow:   all 0.4s ease;
+
+// ─── Z-index ─────────────────────────────────────────────────
+$z-dropdown: 100;
+$z-sticky:   200;
+$z-navbar:   300;
+$z-modal:    400;
+$z-toast:    500;

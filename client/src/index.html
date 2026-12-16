@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pick'em Roll</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Disable Supabase SES lockdown that freezes fetch -->
+  <script>globalThis.lockdown = function(){}; globalThis.harden = function(x){ return x; };</script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<app-navbar />
+
+<div class="rules-page">
+  <h2 class="rules-page__title">Rules</h2>
+
+  <div class="rules-grid">
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Roster</h3>
+      <ul class="rules-card__list">
+        <li>10 players: 5 starters + 1 sixth man + 4 bench</li>
+        <li>Budget: <strong>$100M</strong></li>
+        <li>Positions: PG, SG, SF, PF, C</li>
+      </ul>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Slot Multipliers</h3>
+      <div class="rules-slots">
+        <div class="rules-slot"><span class="rules-slot__label">Captain</span><span class="rules-slot__val rules-slot__val--cap">&times;1.5</span></div>
+        <div class="rules-slot"><span class="rules-slot__label">Starter</span><span class="rules-slot__val">&times;1.0</span></div>
+        <div class="rules-slot"><span class="rules-slot__label">6th Man</span><span class="rules-slot__val rules-slot__val--6th">&times;0.75</span></div>
+        <div class="rules-slot"><span class="rules-slot__label">Bench</span><span class="rules-slot__val rules-slot__val--bench">&times;0.5</span></div>
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Scoring</h3>
+      <table class="rules-table">
+        <thead><tr><th>Stat</th><th>FP</th></tr></thead>
+        <tbody>
+          <tr><td>Points (PTS)</td><td class="rules-table__val">+1.0</td></tr>
+          <tr><td>Offensive Rebound</td><td class="rules-table__val">+1.5</td></tr>
+          <tr><td>Defensive Rebound</td><td class="rules-table__val">+1.25</td></tr>
+          <tr><td>Assist (AST)</td><td class="rules-table__val">+1.75</td></tr>
+          <tr><td>Steal (STL)</td><td class="rules-table__val">+2.0</td></tr>
+          <tr><td>Block (BLK)</td><td class="rules-table__val">+2.0</td></tr>
+          <tr><td>Turnover (TO)</td><td class="rules-table__val rules-table__val--neg">&minus;1.5</td></tr>
+          <tr><td>Missed FG</td><td class="rules-table__val rules-table__val--neg">&minus;0.75</td></tr>
+          <tr><td>Missed FT</td><td class="rules-table__val rules-table__val--neg">&minus;1.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">3PM Bonus</h3>
+      <div class="rules-tiers">
+        <div class="rules-tier"><span>3+ threes</span><span class="rules-tier__bonus">+1</span></div>
+        <div class="rules-tier"><span>5+ threes</span><span class="rules-tier__bonus">+3</span></div>
+        <div class="rules-tier"><span>7+ threes</span><span class="rules-tier__bonus">+5</span></div>
+        <div class="rules-tier"><span>10+ threes</span><span class="rules-tier__bonus">+10</span></div>
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Special Bonuses</h3>
+      <div class="rules-tiers">
+        <div class="rules-tier"><span>Double-double</span><span class="rules-tier__bonus">+5</span></div>
+        <div class="rules-tier"><span>Triple-double</span><span class="rules-tier__bonus">+10</span></div>
+        <div class="rules-tier"><span>Quadruple-double</span><span class="rules-tier__bonus">+50</span></div>
+        <div class="rules-tier"><span>Team Win</span><span class="rules-tier__bonus">+5%</span></div>
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Transfers</h3>
+      <ul class="rules-card__list">
+        <li>Transfers are open between rounds</li>
+        <li>They close before the first game of the round</li>
+        <li>During a round you can only swap bench players with starters (if they haven't played yet)</li>
+      </ul>
+    </div>
+
+    <div class="rules-card">
+      <h3 class="rules-card__title">Rounds &amp; Turns</h3>
+      <ul class="rules-card__list">
+        <li>The season consists of weekly rounds</li>
+        <li>Each round has multiple turns (game days)</li>
+        <li>Fantasy points are calculated per game; if a player has multiple games in a turn, the average is used</li>
+        <li>Captain is selected once per round</li>
+      </ul>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,429 @@
+<app-navbar />
+
+<div class="ct">
+
+  <!-- ── Court + Player Panel ──────────────────────────────────── -->
+  @if (true) {
+    <div class="ct__layout">
+
+      <!-- ══════════════ LEFT (60%) ══════════════ -->
+      <div class="ct__left">
+
+        <!-- Transfers badge -->
+        @if (isTransferMode()) {
+          <div class="xfer-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+            Free Transfers: {{ FREE_XFERS - transfersUsed() }} / {{ FREE_XFERS }}
+          </div>
+        }
+
+        <div class="ct__body">
+
+        <!-- ── Side panel: Formation + Captain ──────────────────── -->
+        <div class="ct__side-panel">
+
+          <!-- Compact budget -->
+          <div class="side-budget">
+            <span class="side-panel__label">Budget</span>
+            <div class="side-budget__nums">
+              <span class="side-budget__used" [class.side-budget__used--warn]="remainingBudget() < 10">
+                ${{ usedBudget() | number:'1.1-1' }}M
+              </span>
+              <span class="side-budget__sep">/</span>
+              <span class="side-budget__total">${{ BUDGET }}M</span>
+            </div>
+            <div class="side-budget__bar">
+              <div class="side-budget__fill"
+                   [style.width.%]="(usedBudget() / BUDGET) * 100"
+                   [class.side-budget__fill--warn]="remainingBudget() < 15"
+                   [class.side-budget__fill--danger]="remainingBudget() < 5">
+              </div>
+            </div>
+          </div>
+
+          <div class="side-panel__divider"></div>
+
+          <div class="side-panel__section">
+            <span class="side-panel__label">Formation</span>
+            <div class="side-panel__formations">
+              @for (f of ALL_FORMATIONS; track f) {
+                <button class="side-panel__fmbtn"
+                        [class.side-panel__fmbtn--active]="selectedFormation() === f"
+                        (click)="setFormation(f)">{{ f }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="side-panel__divider"></div>
+
+          <div class="side-panel__section">
+            <span class="side-panel__label">Captain</span>
+            <button class="side-panel__captbtn"
+                    [class.side-panel__captbtn--cancel]="captainPickMode()"
+                    [class.side-panel__captbtn--set]="!!captainPlayer() && !captainPickMode()"
+                    (click)="toggleCaptainMode()">
+              @if (captainPickMode()) {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Cancel
+              } @else if (captainPlayer()) {
+                👑 {{ lastName(captainPlayer()!.name) }}
+              } @else {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+                Set Captain
+              }
+            </button>
+            @if (captainPickMode()) {
+              <p class="side-panel__hint">Click a player<br>on the court</p>
+            }
+          </div>
+
+        </div><!-- /ct__side-panel -->
+
+        <!-- ── Court + Bench ─────────────────────────────────────── -->
+        <div class="ct__court-area">
+
+        <!-- Court -->
+        <div class="court-wrap">
+          <!-- SVG court drawing — basket at TOP -->
+          <svg class="court-svg" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <!-- Parquet plank rows -->
+              <pattern id="planks" x="0" y="0" width="300" height="16" patternUnits="userSpaceOnUse">
+                <rect y="0"  width="300" height="8"  fill="#C07830"/>
+                <rect y="8"  width="300" height="8"  fill="#A86020"/>
+                <line x1="0" y1="1.5" x2="300" y2="1.5" stroke="#D4924A" stroke-width="0.7" stroke-opacity="0.5"/>
+                <line x1="0" y1="5"   x2="300" y2="5"   stroke="#7A4010" stroke-width="0.4" stroke-opacity="0.4"/>
+                <line x1="0" y1="9.5" x2="300" y2="9.5" stroke="#D4924A" stroke-width="0.6" stroke-opacity="0.45"/>
+                <line x1="0" y1="13"  x2="300" y2="13"  stroke="#7A4010" stroke-width="0.4" stroke-opacity="0.35"/>
+                <line x1="0" y1="8"   x2="300" y2="8"   stroke="#5A2E08" stroke-width="0.8" stroke-opacity="0.55"/>
+              </pattern>
+              <!-- Vertical plank dividers (staggered) -->
+              <pattern id="vdiv" x="0" y="0" width="60" height="32" patternUnits="userSpaceOnUse">
+                <line x1="30" y1="0"  x2="30" y2="16" stroke="#5A2E08" stroke-width="0.6" stroke-opacity="0.35"/>
+                <line x1="0"  y1="16" x2="0"  y2="32" stroke="#5A2E08" stroke-width="0.6" stroke-opacity="0.35"/>
+              </pattern>
+              <!-- Edge vignette -->
+              <radialGradient id="vign" cx="50%" cy="50%" r="70%">
+                <stop offset="30%" stop-color="transparent"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0.4)"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Floor -->
+            <rect width="300" height="230" fill="url(#planks)"/>
+            <rect width="300" height="230" fill="url(#vdiv)"/>
+            <rect width="300" height="230" fill="url(#vign)"/>
+
+            <!-- Court boundary -->
+            <rect x="8" y="8" width="284" height="214" rx="2" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <!-- 3-point line (basket at TOP) -->
+            <line x1="28"  y1="8"  x2="28"  y2="76" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <line x1="272" y1="8"  x2="272" y2="76" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <path d="M 28 76 A 140 140 0 0 0 272 76" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <!-- Paint -->
+            <rect x="102" y="8" width="96" height="114" fill="rgba(30,60,160,0.25)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <!-- Free throw circle — solid half (away from basket) -->
+            <path d="M 102 122 A 48 48 0 0 1 198 122" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <!-- Free throw circle — dashed half (toward basket) -->
+            <path d="M 102 122 A 48 48 0 0 0 198 122" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <!-- Restricted area -->
+            <path d="M 126 8 A 24 24 0 0 0 174 8" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+            <!-- Backboard -->
+            <line x1="132" y1="20" x2="168" y2="20" stroke="rgba(255,255,255,0.85)" stroke-width="2.5"/>
+            <!-- Rim -->
+            <circle cx="150" cy="14" r="8" fill="none" stroke="#ff6a30" stroke-width="2.5"/>
+          </svg>
+
+          <!-- Starter slots -->
+          @for (slot of starterSlotDefs(); track $index) {
+            <div class="court-slot"
+                 [style.left]="slotLeft(slot.x)"
+                 [style.top]="slotTop(slot.y)"
+                 [class.court-slot--active]="activeSlotIdx() === $index"
+                 [class.court-slot--captain]="captainIdx() === $index"
+                 [class.court-slot--pick-mode]="captainPickMode() && roster()[$index] !== null"
+                 (click)="selectSlot($index)">
+
+              @if (roster()[$index]; as player) {
+                <div class="court-slot__avatar" [class.court-slot__avatar--original]="player.isOriginal"
+                     (click)="detailPlayerId.set(player.id); $event.stopPropagation()">
+                  @if (!player.imgError) {
+                    <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                  } @else {
+                    <span>{{ getInitials(player.name) }}</span>
+                  }
+                  @if (captainIdx() === $index) {
+                    <div class="court-slot__c-badge">C</div>
+                  }
+                  @if (player.isOriginal) {
+                    <div class="court-slot__lock">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M18 11H6a2 2 0 00-2 2v7a2 2 0 002 2h12a2 2 0 002-2v-7a2 2 0 00-2-2zM8 11V7a4 4 0 118 0v4"/></svg>
+                    </div>
+                  }
+                </div>
+                <div class="court-slot__label" (click)="detailPlayerId.set(player.id); $event.stopPropagation()">
+                  <span class="court-slot__name">{{ lastName(player.name) }}</span>
+                  <span class="court-slot__price">${{ player.price }}M</span>
+                </div>
+                <button class="court-slot__remove" (click)="removeFromSlot($index, $event)">×</button>
+              } @else {
+                <div class="court-slot__empty">
+                  <span class="court-slot__pos">{{ getPosGroup(slot.pos) }}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- 6th Man + Bench row -->
+        <div class="bench-row">
+
+          <!-- 6th Man -->
+          <div class="bcard bcard--sixth"
+               [class.bcard--active]="activeSlotIdx() === SIXTH_IDX"
+               (click)="selectSlot(SIXTH_IDX)">
+            <div class="bcard__top">
+              <span class="bcard__role bcard__role--gold">6TH MAN</span>
+              <span class="bcard__pct bcard__pct--gold">75% FPT</span>
+            </div>
+            @if (roster()[SIXTH_IDX]; as player) {
+              <button class="bcard__rm" (click)="removeFromSlot(SIXTH_IDX, $event)">×</button>
+              <div class="bcard__img" (click)="detailPlayerId.set(player.id); $event.stopPropagation()">
+                @if (!player.imgError) {
+                  <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                } @else {
+                  <span class="bcard__init">{{ getInitials(player.name) }}</span>
+                }
+              </div>
+              <div class="bcard__name" (click)="detailPlayerId.set(player.id); $event.stopPropagation()">{{ lastName(player.name) }}</div>
+              <div class="bcard__sub">
+                <span class="bcard__team">{{ player.team }}</span>
+                <span class="bcard__price">${{ player.price }}M</span>
+              </div>
+            } @else {
+              <div class="bcard__empty">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+            }
+          </div>
+
+          <!-- Bench 1-4 -->
+          <div class="bench-grid">
+            @for (bi of BENCH_INDICES; track bi) {
+              <div class="bcard"
+                   [class.bcard--active]="activeSlotIdx() === bi"
+                   (click)="selectSlot(bi)">
+                <div class="bcard__top">
+                  <span class="bcard__role">BENCH</span>
+                  <span class="bcard__pct">50% FPT</span>
+                </div>
+                @if (roster()[bi]; as player) {
+                  <button class="bcard__rm" (click)="removeFromSlot(bi, $event)">×</button>
+                  <div class="bcard__img bcard__img--sm" (click)="detailPlayerId.set(player.id); $event.stopPropagation()">
+                    @if (!player.imgError) {
+                      <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)">
+                    } @else {
+                      <span class="bcard__init">{{ getInitials(player.name) }}</span>
+                    }
+                  </div>
+                  <div class="bcard__name" (click)="detailPlayerId.set(player.id); $event.stopPropagation()">{{ lastName(player.name) }}</div>
+                  <div class="bcard__sub">
+                    <span class="bcard__team">{{ player.team }}</span>
+                    <span class="bcard__price">${{ player.price }}M</span>
+                  </div>
+                } @else {
+                  <div class="bcard__empty">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        </div><!-- /ct__court-area -->
+        </div><!-- /ct__body -->
+
+      </div><!-- /ct__left -->
+
+      <!-- ══════════════ RIGHT (40%) ══════════════ -->
+      <div class="ct__right">
+
+        <!-- Save button + title -->
+        <div class="pp-hdr">
+          <span class="pp-title">Players</span>
+          <button class="pp-save" [disabled]="!rosterComplete() || saving()" (click)="saveTeam()">
+            @if (saving()) { <span class="btn-spinner"></span> Saving… }
+            @else if (!rosterComplete()) { {{ ROSTER_SIZE - filledCount() }} more needed }
+            @else { Save Team ✓ }
+          </button>
+        </div>
+        @if (saveError()) { <p class="pp-error">{{ saveError() }}</p> }
+
+        <!-- Search -->
+        <div class="pp-search-wrap">
+          <svg class="pp-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input class="pp-search" type="text" placeholder="Search players or teams…"
+                 [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event); onFilterChange()"/>
+        </div>
+
+        <!-- Filters bar -->
+        <div class="pp-filters-bar">
+          <!-- Position tabs -->
+          <div class="pp-tabs-row">
+            @for (pos of POS_TABS; track pos) {
+              <button class="pp-tab" [class.pp-tab--active]="positionFilter() === pos"
+                      (click)="positionFilter.set(pos); onFilterChange()">{{ pos }}</button>
+            }
+          </div>
+
+          <!-- Price range slider -->
+          <div class="price-slider">
+            <div class="price-slider__labels">
+              <span class="price-slider__val">${{ minPrice() }}M</span>
+              <span class="price-slider__range-label">Price</span>
+              <span class="price-slider__val">${{ maxPrice() }}M</span>
+            </div>
+            <div class="price-slider__track" [style.background]="priceTrackStyle">
+              <input type="range" class="price-slider__thumb" [min]="minPlayerPrice()" max="30" step="0.5"
+                     [ngModel]="minPrice()" (input)="onMinPrice($event)">
+              <input type="range" class="price-slider__thumb" [min]="minPlayerPrice()" max="30" step="0.5"
+                     [ngModel]="maxPrice()" (input)="onMaxPrice($event)">
+            </div>
+          </div>
+
+          <!-- Bottom row: affordable + team + sort -->
+          <div class="pp-bottom-row">
+            <button class="affordable-btn" [class.affordable-btn--active]="affordable()"
+                    (click)="toggleAffordable()">
+              <span class="affordable-btn__dot"></span>
+              ≤ ${{ affordable() ? maxPrice() : remainingBudget() | number:'1.0-1' }}M
+            </button>
+            <select class="pp-sel" [ngModel]="teamFilter()" (ngModelChange)="teamFilter.set($event); onFilterChange()">
+              @for (t of uniqueTeams(); track t.abbr) {
+                <option [value]="t.abbr">{{ t.name }}</option>
+              }
+            </select>
+            <select class="pp-sel" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event); onFilterChange()">
+              @for (opt of SORT_OPTIONS; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Column headers -->
+        <div class="pp-cols">
+          <span></span>
+          <span>Player</span>
+          <span>Price</span>
+          <span>Avg FP</span>
+          <span></span>
+        </div>
+
+        <!-- Player list -->
+        <div class="pp-list">
+          @if (loading()) {
+            @for (i of [1,2,3,4,5,6,7,8]; track i) {
+              <div class="pp-row pp-row--ske">
+                <div class="ske-av"></div><div class="ske-txt"></div>
+              </div>
+            }
+          } @else {
+            @for (player of pagedPlayers(); track player.id) {
+              <div class="pp-row" [class.pp-row--expensive]="!canAddPlayer(player)" (click)="detailPlayerId.set(player.id)">
+                <div class="pp-av">
+                  @if (!player.imgError) { <img [src]="player.imageUrl" [alt]="player.name" (error)="onImgError(player)"> }
+                  @else { <span>{{ getInitials(player.name) }}</span> }
+                </div>
+                <div class="pp-info">
+                  <span class="pp-name">{{ player.name }}</span>
+                  <div class="pp-meta">
+                    <span class="tag--teal">{{ player.team }}</span>
+                    <span class="tag--muted">{{ player.position }}</span>
+                  </div>
+                </div>
+                <span class="pp-price" [class.pp-price--over]="remainingBudget() < player.price">
+                  ${{ player.price }}M
+                </span>
+                <span class="pp-fp">{{ player.avgFp | number:'1.1-1' }}</span>
+                <button class="pp-add" [disabled]="!canAddPlayer(player)" (click)="addPlayer(player); $event.stopPropagation()">+</button>
+              </div>
+            }
+            @if (filteredPlayers().length === 0) {
+              <div class="pp-empty">No players found.</div>
+            }
+          }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="pp-pages">
+            <button class="pg-btn" [disabled]="currentPage() === 0" (click)="currentPage.set(currentPage() - 1)">‹</button>
+            <span class="pg-info">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+            <button class="pg-btn" [disabled]="currentPage() === totalPages() - 1" (click)="currentPage.set(currentPage() + 1)">›</button>
+          </div>
+        }
+
+        <!-- Roster rules / position counters -->
+        <div class="pp-rules">
+          <span class="pp-rules__grp" [class.pp-rules__grp--full]="posGroupCount().G >= POS_LIMITS.G">
+            <span class="pp-rules__letter">G</span>
+            <span class="pp-rules__cnt">{{ posGroupCount().G }}<span class="pp-rules__max">/{{ POS_LIMITS.G }}</span></span>
+          </span>
+          <span class="pp-rules__dot">·</span>
+          <span class="pp-rules__grp" [class.pp-rules__grp--full]="posGroupCount().F >= POS_LIMITS.F">
+            <span class="pp-rules__letter">F</span>
+            <span class="pp-rules__cnt">{{ posGroupCount().F }}<span class="pp-rules__max">/{{ POS_LIMITS.F }}</span></span>
+          </span>
+          <span class="pp-rules__dot">·</span>
+          <span class="pp-rules__grp" [class.pp-rules__grp--full]="posGroupCount().C >= POS_LIMITS.C">
+            <span class="pp-rules__letter">C</span>
+            <span class="pp-rules__cnt">{{ posGroupCount().C }}<span class="pp-rules__max">/{{ POS_LIMITS.C }}</span></span>
+          </span>
+          <span class="pp-rules__dot">·</span>
+          <span [class.pp-rules__warn]="remainingBudget() < 10">Max ${{ BUDGET }}M</span>
+        </div>
+
+      </div><!-- /ct__right -->
+
+    </div>
+  }
+
+  <!-- ── Team Name Modal ───────────────────────────────────────── -->
+  @if (showNameModal()) {
+    <div class="name-modal-backdrop" (click)="showNameModal.set(false)">
+      <div class="name-modal" (click)="$event.stopPropagation()">
+        <div class="name-modal__icon">🏆</div>
+        <h2 class="name-modal__title">Team Name</h2>
+        <p class="name-modal__sub">Give your team a name before saving.</p>
+
+        <div class="name-modal__field">
+          <input class="name-modal__input" [class.name-modal__input--error]="teamNameError()"
+                 type="text" placeholder="npr. Splash Brothers"
+                 [(ngModel)]="teamName" maxlength="30"
+                 (keyup.enter)="confirmName()" autofocus/>
+          @if (teamNameError()) { <span class="name-modal__error">{{ teamNameError() }}</span> }
+        </div>
+
+        <button class="name-modal__btn" (click)="confirmName()" [disabled]="saving()">
+          @if (saving()) { <span class="btn-spinner"></span> } Save Team
+        </button>
+      </div>
+    </div>
+  }
+
+</div>
+
+<!-- Player Detail Popup -->
+<app-player-detail
+  [playerId]="detailPlayerId()"
+  (closed)="detailPlayerId.set(null)">
+</app-player-detail>

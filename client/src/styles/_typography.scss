@@ -1,0 +1,53 @@
+@use 'variables' as *;
+
+// ─── Google Fonts Import ─────────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+// ─── Base Typography ─────────────────────────────────────────
+body {
+  font-family: $font-body;
+  font-size:   $font-size-md;
+  color:       $color-text-primary;
+  line-height: $line-height-normal;
+}
+
+// ─── Heading Mixins ──────────────────────────────────────────
+@mixin heading($size: $font-size-2xl, $weight: $font-weight-semi) {
+  font-family:    $font-heading;
+  font-size:      $size;
+  font-weight:    $weight;
+  line-height:    $line-height-tight;
+  color:          $color-text-primary;
+}
+
+// ─── Heading Classes ─────────────────────────────────────────
+.h-hero  { @include heading($font-size-hero, 800); }
+.h-1     { @include heading($font-size-4xl, 700); }
+.h-2     { @include heading($font-size-3xl, 700); }
+.h-3     { @include heading($font-size-2xl, 700); }
+.h-4     { @include heading($font-size-xl,  600); }
+.h-5     { @include heading($font-size-lg,  600); }
+
+// ─── Body Text ───────────────────────────────────────────────
+.text-sm     { font-size: $font-size-sm; }
+.text-md     { font-size: $font-size-md; }
+.text-lg     { font-size: $font-size-lg; }
+.text-muted  { color: $color-text-muted; }
+.text-subtle { color: $color-text-subtle; }
+.text-orange { color: $color-accent-orange; }
+.text-teal   { color: $color-accent-teal; }
+.text-success{ color: $color-success; }
+.text-danger { color: $color-danger; }
+
+// ─── Stat Number Style ───────────────────────────────────────
+@mixin stat-number($size: $font-size-xl) {
+  font-family: $font-heading;
+  font-size:   $size;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.stat-lg  { @include stat-number($font-size-3xl); }
+.stat-md  { @include stat-number($font-size-xl); }
+.stat-sm  { @include stat-number($font-size-lg); }
